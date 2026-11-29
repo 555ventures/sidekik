@@ -20,25 +20,6 @@ function walk(base, sub = '') {
 
 const exampleFiles = (root) => walk(protoDir(root)).filter((f) => f !== 'INDEX.md' && !/^(kit|map|shots|sample)\//.test(f));
 
-function mapRows(root) {
-  const mapDir = path.join(protoDir(root), 'map');
-  if (!fs.existsSync(mapDir)) return [];
-  const rows = [];
-  for (const f of fs.readdirSync(mapDir).filter((n) => n.endsWith('.md')).sort()) {
-    for (const line of fs.readFileSync(path.join(mapDir, f), 'utf8').split('\n')) {
-      if (!line.trim().startsWith('|')) continue;
-      const cells = line.split('|').slice(1, -1).map((c) => c.trim());
-      if (!/\.\w+$/.test(cells[0]) || !/^\d\d$/.test(cells[1] ?? '')) continue;
-      rows.push({ screen: cells[0], brief: cells[1] });
-    }
-  }
-  return rows;
-}
-
-function screensFor(root, brief) {
-  return mapRows(root).filter((r) => r.brief === brief).map((r) => r.screen);
-}
-
 const kitSheets = (root) => (fs.existsSync(kitDir(root)) ? walk(kitDir(root)) : [])
   .filter((n) => n.endsWith('.css'))
   .map((f) => ({ f, css: fs.readFileSync(path.join(kitDir(root), f), 'utf8') }));
@@ -134,4 +115,4 @@ if (require.main === module) {
   process.exit(ok ? 0 : 1);
 }
 
-module.exports = { checkPrototype, screensFor };
+module.exports = { checkPrototype };

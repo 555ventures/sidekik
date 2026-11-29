@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { checkPrototype, screensFor } = require('../plugin/scripts/proto-check');
+const { checkPrototype } = require('../plugin/scripts/proto-check');
 
 const PAGE = (body) => `<!doctype html><html><head>
 <link rel="stylesheet" href="../kit/kit.css"><script src="../kit/kit.js"></script></head>
@@ -47,12 +47,8 @@ function fails(root, pattern) {
   assert.ok(problems.some((p) => pattern.test(p)), problems.join('\n'));
 }
 
-test('a clean prototype passes and screensFor lists a brief\'s rows', () => {
-  // A table in map/ without a brief number, such as a kit request, is not a map.
-  const root = project({ 'map/kit-requests-bookings.md': '| class | wanted |\n|---|---|\n| .entry-date | no wrap |\n' });
-  assert.deepStrictEqual(checkPrototype(root), { ok: true, problems: [] });
-  assert.deepStrictEqual(screensFor(root, '02'), ['bookings/waitlist.html']);
-  assert.strictEqual(screensFor(root, '01').length, 3);
+test('a clean prototype passes, and the map folder is not an example', () => {
+  assert.deepStrictEqual(checkPrototype(project()), { ok: true, problems: [] });
 });
 
 test('the command line prints one line on a pass, with the number of examples checked', () => {

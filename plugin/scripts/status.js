@@ -1,86 +1,78 @@
 'use strict';
-// The progress screen, derived from the same functions as state.js next so the two agree.
+// The owner's progress screen, derived from the same view() that state.js next prints from.
 const path = require('path');
 const { readState, read, rootFrom } = require('./lib/store');
-const { OLD_MARKS: MARKS, fresh, readBriefs, rank, nextStep } = require('./state');
-const { screensFor } = require('./proto-check');
+const { MARKS, view } = require('./state');
 
-// Each state's icon and label on the roadmap. Resting states collapse into runs and carry no bar.
-const RESTING = { live: ['✅', 'live'], done: ['📦', 'finished'], none: ['⬜', 'not started'] };
-const MOTION = {
-  prototyping: ['🎨'], prototyped: ['🎨', 'prototype ready for your look'], confirmed: ['🎨', 'design approved'],
-  noted: ['🛠️', 'ready to build'], built: ['🔨', 'built'], reviewed: ['🔍', 'reviewed'],
-};
-const NEXT = {
-  brief: 'agree the brief list', prototype: 'prototype', look: 'your look at the prototype', stack: 'choose the stack',
-  note: 'build note for', build: 'build', review: 'review', close: 'report', tidy: 'tidy the codebase', ship: 'your sign-off to go live',
-  idle: 'nothing to do, everything is live',
-};
+// Each mark's icon and what the row says; a brief with no mark is not started.
+const ROW = { live: ['✅', 'live'], built: ['🔨', 'built, yours to try'], approved: ['🛠️', 'approved, being built'], none: ['⬜', 'not started'] };
+// Only these collapse into a run; an approved brief is being worked on and keeps its own row.
+const RUNS = ['live', 'built', 'none'];
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const sign = (briefs) => briefs.map((b) => b.nn).join(', ');
+
+// The median of whole minutes, as "38 min" or "5 h 34 min".
+function medianSpan(minutes) {
+  const sorted = [...minutes].sort((x, y) => x - y);
+  const median = Math.floor((sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2);
+  return median < 60 ? `${median} min` : `${Math.floor(median / 60)} h ${median % 60} min`;
+}
+
+// The line on how long a brief takes from the owner's yes to built, split at the restart when there was one.
+function timing(briefs, history) {
+  const entries = history.filter((h) => !h.refused);
+  const restart = entries.find((h) => h.mark === 'restarted')?.at;
+  const times = briefs.flatMap((b) => {
+    const yes = entries.find((h) => h.brief === b.nn && ['approved', 'confirmed'].includes(h.mark));
+    const built = yes && entries.find((h) => h.brief === b.nn && h.mark === 'built' && h.at >= yes.at);
+    return built ? [{ minutes: Math.floor((new Date(built.at) - new Date(yes.at)) / 60000), before: restart && built.at < restart }] : [];
+  });
+  if (!times.length) return null;
+  const part = (list, when = '') => `${medianSpan(list.map((t) => t.minutes))}${when} (${plural(list.length, 'brief')})`;
+  if (!restart) return `⏱️ Yes to built   ${part(times)}`;
+  const before = times.filter((t) => t.before);
+  const since = times.filter((t) => !t.before);
+  const parts = [...(before.length ? [part(before, ' before the restart')] : []), since.length ? part(since, ' since') : 'none built since'];
+  return `⏱️ Yes to built   ${parts.join(' · ')}`;
+}
 
 function screen(root) {
-  const state = { ...fresh(), ...readState(root) };
-  const briefs = readBriefs(root);
-  const live = (b) => state.shipped.includes(b.nn);
-  const reached = (mark) => (b) => rank(state, b) >= MARKS.indexOf(mark);
-  // A brief with no mark but examples on the prototype map is being prototyped.
-  const key = (b) => (live(b) ? 'live' : state.briefs[b.nn] ?? (screensFor(root, b.nn).length ? 'prototyping' : 'none'));
+  const stored = readState(root) ?? {};
+  const briefs = view(root, stored);
   const name = (b) => `${b.nn} ${b.slug}`;
-  // One waiting line per brief whose count is above zero.
-  const perBrief = (count, word) => briefs.map((b) => [b, count(b)]).filter(([, n]) => n).map(([b, n]) => `${plural(n, word)} on ${name(b)}`);
-  const out = [];
-
-  const { stage, brief, also } = nextStep(root, state);
-  const prototyped = briefs.filter((b) => state.briefs[b.nn] === 'prototyped').map((b) => b.nn);
-  const unshipped = briefs.filter((b) => state.briefs[b.nn] === 'done' && !live(b)).map((b) => b.nn);
+  const open = briefs.filter((b) => b.mark !== 'live');
+  const questions = open.map((b) => [b, (read(root, `reviews/${b.nn}.md`) ?? '').match(/^- \[owner\]/gm)?.length ?? 0]).filter(([, n]) => n);
+  const built = briefs.filter((b) => b.mark === 'built');
   const waiting = [
-    ...(stage === 'brief' ? ['your yes on the brief list'] : []),
-    ...(stage === 'look' ? [`your look at the prototype (${prototyped.join(', ')})`] : []),
-    ...(stage === 'stack' ? ['your stack picks'] : []),
-    ...perBrief((b) => (state.briefs[b.nn] === 'done' ? 0 : ((read(root, `reviews/${b.nn}.md`) ?? '').match(/^- \[owner\]/gm) ?? []).length), 'review question'),
-    ...(unshipped.length ? [`your sign-off to take ${unshipped.join(', ')} live`] : []),
+    ...questions.map(([b, n]) => `${plural(n, 'review question')} on ${name(b)}`),
+    ...(built.length ? [`your sign-off to take ${sign(built)} live`] : []),
   ];
+  const out = [];
   if (!waiting.length) out.push('🙋 Nothing is waiting on you.');
   else out.push('🙋 Waiting on you', ...waiting.map((line, i) => `   ${i === waiting.length - 1 ? '└─' : '├─'} ${line}`));
-
-  const what = brief && stage !== 'look' ? `${NEXT[stage]} ${name(brief)}` : NEXT[stage];
-  out.push('', `🎯 Next   ${what}${also.length ? ` (with ${also.join(', ')})` : ''}`);
   if (!briefs.length) return [...out, '', '🗺️ No briefs yet.'].join('\n');
 
-  // Consecutive briefs at the same resting state share one row; every brief in motion has its own.
+  // Consecutive briefs in the same collapsing state share one row.
   const rows = [];
   for (const b of briefs) {
-    const k = key(b);
-    if (RESTING[k] && rows[rows.length - 1]?.k === k) rows[rows.length - 1].members.push(b);
+    const k = b.mark ?? 'none';
+    if (RUNS.includes(k) && rows[rows.length - 1]?.k === k) rows[rows.length - 1].members.push(b);
     else rows.push({ k, members: [b] });
   }
   const lines = rows.map(({ k, members }) => {
-    const [first] = members;
-    if (RESTING[k]) {
-      const [icon, word] = RESTING[k];
-      if (members.length === 1) return [icon, name(first), word];
-      return [icon, `${first.nn}–${members[members.length - 1].nn}`, `${word} (${members.length} briefs)`];
-    }
-    const [icon, word] = MOTION[k];
-    const cells = rank(state, first) + 1;
-    const examples = screensFor(root, first.nn);
-    const label = k === 'prototyping' ? `prototyping, ${plural(examples.length, 'example')}` : word;
-    return [icon, name(first), `${'▓'.repeat(cells)}${'░'.repeat(MARKS.length - cells)}  ${label}`];
+    const [icon, word] = ROW[k];
+    if (members.length === 1) return [icon, name(members[0]), word];
+    return [icon, `${members[0].nn}–${members[members.length - 1].nn}`, `${word} (${members.length} briefs)`];
   });
   const width = Math.max(...lines.map(([, label]) => label.length));
   const title = /^# (.+)$/m.exec(read(root, 'briefs.md') ?? '')?.[1] ?? path.basename(root);
   out.push('', `🗺️ ${title}`, ...lines.map(([icon, label, tail]) => `   ${icon} ${label.padEnd(width)}  ${tail}`));
 
-  const count = (test) => `${briefs.filter(test).length} of ${briefs.length}`;
-  const marks = state.history.filter((h) => !h.refused);
-  const at = (b, mark) => new Date(marks.find((h) => h.brief === b.nn && h.mark === mark)?.at);
-  const minutes = briefs.filter((b) => state.briefs[b.nn] === 'done').map((b) => Math.floor((at(b, 'done') - at(b, 'confirmed')) / 60000))
-    .filter((m) => !Number.isNaN(m)).sort((x, y) => x - y);
-  const median = Math.floor((minutes[(minutes.length - 1) >> 1] + minutes[minutes.length >> 1]) / 2);
-  const span = median < 60 ? `${median} min` : `${Math.floor(median / 60)} h ${median % 60} min`;
-  out.push('', `📈 Progress   ${count(reached('confirmed'))} designed · ${count(reached('built'))} built · ${count(live)} live`
-    + `${minutes.length ? ` · ${span} from your yes to finished` : ''}`);
+  const reached = (mark) => `${briefs.filter((b) => MARKS.indexOf(b.mark) >= MARKS.indexOf(mark)).length} of ${briefs.length}`;
+  out.push('', `📈 Progress   ${reached('approved')} approved · ${reached('built')} built · ${reached('live')} live`);
+  const line = timing(briefs, stored.history ?? []);
+  if (line) out.push(line);
   return out.join('\n');
 }
 

@@ -19,69 +19,95 @@ function status(state, files = {}) {
   return { root, out: r.stdout };
 }
 
-test('the screen shows what waits on the owner, what comes next, the roadmap and the progress', () => {
-  const day = (time, brief, mark, refused) => ({ brief, mark, at: `2020-01-01T${time}:00.000Z`, ...(refused && { refused }) });
+const at = (time, brief, mark, extra) => ({ brief, mark, at: `2020-01-01T${time}:00.000Z`, ...extra });
+const lines = (n, mark) => Array.from({ length: n }, (_, i) => [String(i + 1).padStart(2, '0'), mark]);
+const briefsFile = (nns) => nns.map((nn) => `- ${nn} b${nn}: X.\n`).join('');
+
+test('the screen shows what waits on the owner, the roadmap and the progress', () => {
   const { out } = status({
-    check: 'true', stack: true, shipped: ['01'],
-    briefs: { '01': 'done', '02': 'built', '03': 'confirmed', '05': 'done' },
-    history: [day('10:00', '01', 'confirmed'), day('10:30', '01', 'done'), day('11:00', '05', 'confirmed'), day('11:20', '05', 'done', true),
-      day('11:46', '05', 'done')],
+    v: 1, check: 'true', marks: { '01': 'live', '02': 'built', '03': 'approved', '05': 'built' },
+    history: [at('10:00', '01', 'approved'), at('10:38', '01', 'built')],
   }, {
     'briefs.md': '# Split the bill\n\n- 01 even-split: Split evenly.\n- 02 drinks-separately: Drinks apart.\n'
       + '- 03 history: Past bills.\n- 04 share-link: Share a link.\n- 05 tip-jar: Add a tip.\n',
-    'prototype/map/share.md': '| screen | brief | purpose | notes |\n|---|---|---|---|\n'
-      + '| share/link.html | 04 | link | |\n| share/revoke.html | 04 | revoke | |\n',
-    'reviews/01.md': '- [owner] Already finished.\n',
+    'reviews/01.md': '- [owner] Already live.\n',
     'reviews/02.md': '- [fixed] Rounding.\n- [owner] Copy tone.\n',
   });
   assert.equal(out, `🙋 Waiting on you
    ├─ 1 review question on 02 drinks-separately
-   └─ your sign-off to take 05 live
-
-🎯 Next   review 02 drinks-separately
+   └─ your sign-off to take 02, 05 live
 
 🗺️ Split the bill
    ✅ 01 even-split         live
-   🔨 02 drinks-separately  ▓▓▓▓░░  built
-   🎨 03 history            ▓▓░░░░  design approved
-   🎨 04 share-link         ░░░░░░  prototyping, 2 examples
-   📦 05 tip-jar            finished
+   🔨 02 drinks-separately  built, yours to try
+   🛠️ 03 history            approved, being built
+   ⬜ 04 share-link         not started
+   🔨 05 tip-jar            built, yours to try
 
-📈 Progress   4 of 5 designed · 3 of 5 built · 1 of 5 live · 38 min from your yes to finished
+📈 Progress   4 of 5 approved · 3 of 5 built · 1 of 5 live
+⏱️ Yes to built   38 min (1 brief)
 `);
 });
 
-test('an empty project says there are no briefs and that the brief list comes next', () => {
-  assert.equal(status(null).out, '🙋 Waiting on you\n   └─ your yes on the brief list\n\n🎯 Next   agree the brief list\n\n🗺️ No briefs yet.\n');
+test('with no state file it still prints', () => {
+  assert.equal(status(null).out, '🙋 Nothing is waiting on you.\n\n🗺️ No briefs yet.\n');
 });
 
-test('with nothing waiting the section is one line, and the title falls back to the folder name', () => {
-  const { root, out } = status({ stack: true, shipped: [], briefs: { '01': 'noted', '02': 'noted' } },
-    { 'briefs.md': '- 01 a: One.\n- 02 bb: Two.\n' });
+test('with nothing waiting the title falls back to the folder name, and no timing line shows without a yes and a built', () => {
+  const { root, out } = status({ marks: { '01': 'approved' } }, { 'briefs.md': '- 01 a: One.\n- 02 bb: Two.\n' });
   assert.equal(out, `🙋 Nothing is waiting on you.
 
-🎯 Next   build 01 a (with 02)
-
 🗺️ ${path.basename(root)}
-   🛠️ 01 a   ▓▓▓░░░  ready to build
-   🛠️ 02 bb  ▓▓▓░░░  ready to build
+   🛠️ 01 a   approved, being built
+   ⬜ 02 bb  not started
 
-📈 Progress   2 of 2 designed · 0 of 2 built · 0 of 2 live
+📈 Progress   1 of 2 approved · 0 of 2 built · 0 of 2 live
 `);
 });
 
-test('runs of briefs in the same resting state collapse to one row, and a brief in motion keeps its own', () => {
-  const { out } = status({ stack: true, shipped: ['01', '02', '03'], briefs: { '01': 'done', '02': 'done', '03': 'done', '04': 'done', '07': 'noted' } },
-    { 'briefs.md': [...'abcdefgh'].map((c, i) => `- 0${i + 1} ${c}: x.\n`).join('') });
-  assert.ok(out.includes(`   ✅ 01–03  live (3 briefs)
-   📦 04 d   finished
-   ⬜ 05–06  not started (2 briefs)
-   🛠️ 07 g   ▓▓▓░░░  ready to build
-   ⬜ 08 h   not started
+test('runs of two or more live, built or not started briefs collapse, and approved briefs never do', () => {
+  const marks = Object.fromEntries([...lines(3, 'live'), ...lines(5, 'built').slice(3), ['06', 'approved'], ['07', 'approved']]);
+  const { out } = status({ marks }, { 'briefs.md': briefsFile(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']) });
+  assert.ok(out.includes(`   ✅ 01–03   live (3 briefs)
+   🔨 04–05   built, yours to try (2 briefs)
+   🛠️ 06 b06  approved, being built
+   🛠️ 07 b07  approved, being built
+   ⬜ 08–10   not started (3 briefs)
 `), out);
 });
 
-test('a tidy comes next once every brief is finished and the codebase is not yet tidied', () => {
-  const { out } = status({ stack: true, briefs: { '01': 'done' } }, { 'briefs.md': '- 01 a: One.\n' });
-  assert.match(out, /🎯 Next   tidy the codebase\n/);
+test('an old state file is shown through its old keys', () => {
+  const { out } = status({ briefs: { '01': 'done', '02': 'done', '03': 'noted' }, shipped: ['01'] }, { 'briefs.md': briefsFile(['01', '02', '03']) });
+  assert.match(out, /✅ 01 b01 {2}live\n {3}🔨 02 b02 {2}built, yours to try\n {3}🛠️ 03 b03 {2}approved, being built\n/);
+  assert.match(out, /3 of 3 approved · 2 of 3 built · 1 of 3 live/);
+});
+
+test('review questions count per brief, in the tree with the sign-off last', () => {
+  const { out } = status({ marks: { '01': 'approved', '02': 'approved' } }, {
+    'briefs.md': briefsFile(['01', '02']),
+    'reviews/01.md': '- [owner] One.\n- [owner] Two.\n',
+    'reviews/02.md': '- [owner] Three.\n',
+  });
+  assert.ok(out.startsWith('🙋 Waiting on you\n   ├─ 2 review questions on 01 b01\n   └─ 1 review question on 02 b02\n'), out);
+});
+
+test('the timing line without a restart is one median over every brief with a yes and a built', () => {
+  const { out } = status({ v: 1, marks: { '01': 'built', '02': 'built', '03': 'built' }, history: [
+    at('10:00', '01', 'confirmed'), at('10:10', '01', 'built'),
+    at('10:00', '02', 'approved'), at('15:34', '02', 'built', { refused: true }), at('15:34', '02', 'built'),
+    at('09:00', '03', 'approved'), at('09:50', '03', 'built'),
+  ] }, { 'briefs.md': briefsFile(['01', '02', '03']) });
+  assert.match(out, /\n⏱️ Yes to built {3}50 min \(3 briefs\)\n$/);
+});
+
+test('the timing line splits at the restart, with none built since when nothing was built after it', () => {
+  const marks = { '01': 'built', '02': 'built', '03': 'built' };
+  const history = [
+    at('08:00', '01', 'approved'), at('14:02', '01', 'built'), at('08:00', '02', 'approved'), at('14:02', '02', 'built'),
+    at('15:00', null, 'restarted'), at('16:00', '03', 'approved'), at('16:38', '03', 'built'),
+  ];
+  const files = { 'briefs.md': briefsFile(['01', '02', '03']) };
+  assert.match(status({ v: 1, marks, history }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(2 briefs\) · 38 min since \(1 brief\)\n$/);
+  assert.match(status({ v: 1, marks, history: history.slice(0, 5) }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(2 briefs\) · none built since\n$/);
+  assert.match(status({ v: 1, marks: { '03': 'built' }, history: history.slice(4) }, files).out, /\n⏱️ Yes to built {3}38 min since \(1 brief\)\n$/);
 });

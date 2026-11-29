@@ -1,51 +1,20 @@
 'use strict';
-// The commands that read and move a project through its marks and stages.
+// The commands that read a project's marks and move it from approved to built to live.
+// Marks live in the `marks` key; every older key is only read, so a rollback finds the project as it was.
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { dir, readState, writeState, read, rootFrom, NO_SETUP } = require('./lib/store');
-const { checkPrototype, screensFor } = require('./proto-check');
+const { readState, writeState, read, rootFrom, NO_SETUP } = require('./lib/store');
 
-const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude-plugin', 'plugin.json'), 'utf8')).version;
+const plugin = path.join(__dirname, '..');
+const version = JSON.parse(fs.readFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), 'utf8')).version;
 
-const OLD_MARKS = ['prototyped', 'confirmed', 'noted', 'built', 'reviewed', 'done'];
 const MARKS = ['approved', 'built', 'live'];
-const STAGES = ['prototype', 'look', 'note', 'build', 'review', 'close'];
-// An older state file may lack the later fields, each counted as its empty value, or carry fields
-// nothing reads any more, which are kept as they are.
-const fresh = () => ({ check: null, stack: false, briefed: false,
-  bases: {}, sizes: {}, tidied: 0, tidyBase: null, shipped: [], history: [], briefs: {} });
+// Marks and project steps of the six-mark versions, named so that a leftover habit gets a clear answer.
+const OLD_NAMES = ['prototyped', 'confirmed', 'noted', 'reviewed', 'done', 'briefed', 'stack', 'tidying', 'tidied', 'shipped'];
 
 const has = (text, re) => text !== null && re.test(text);
-const git = (root, ...args) => {
-  const run = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  return run.status === 0 ? run.stdout.trim() : null;
-};
-
-// What is not committed outside sidekik/, in words; '' when everything is.
-function uncommitted(root) {
-  if (git(root, 'rev-parse', 'HEAD') === null) return 'nothing is committed yet';
-  const first = (git(root, 'status', '--porcelain', '--', '.', ':!sidekik') ?? '').split('\n')[0];
-  return first && `${first.replace(/^\s*\S+\s+/, '')} is not committed`;
-}
-
-const TEST_PATH =/(^|\/)(tests?|__tests__|spec|e2e)\/|(\.test\.|\.spec\.|_test\.)[^/]*$|(^|\/)test_[^/]*$/;
-const LOCK_FILE = /(-lock\.\w+|\.lockb?)$/;
-
-function sizeSince(root, base) {
-  // Committed work only, so a brief landed in its own commit is measured on its own.
-  const out = base ? git(root, 'diff', '--numstat', base, 'HEAD') : null;
-  if (out === null) return null;
-  const size = { code: 0, tests: 0, removed: 0, testsRemoved: 0 };
-  for (const [added, removed, file] of out.split('\n').filter(Boolean).map((l) => l.split('\t'))) {
-    if (file.startsWith('sidekik/') || LOCK_FILE.test(file)) continue;
-    const isTest = TEST_PATH.test(file);
-    size[isTest ? 'tests' : 'code'] += Number(added) || 0; // a binary file shows "-"
-    size.removed += Number(removed) || 0;
-    if (isTest) size.testsRemoved += Number(removed) || 0;
-  }
-  return size;
-}
+const now = () => new Date().toISOString();
 
 function readBriefs(root) {
   return (read(root, 'briefs.md') ?? '').split('\n')
@@ -55,10 +24,10 @@ function readBriefs(root) {
     .sort((a, b) => a.nn.localeCompare(b.nn));
 }
 
-// What the old keys say, in the new marks; the old keys are only ever read.
+// What the old keys say, in the new marks; a brief that was only prototyped has none.
 const OLD_AS_NEW = { confirmed: 'approved', noted: 'approved', built: 'built', reviewed: 'built', done: 'built' };
 
-// One entry per brief line, with its mark from the new `marks` key or else read from the old keys.
+// One entry per brief line, with its mark from the `marks` key or else read from the old keys.
 function view(root, stored) {
   const { marks = {}, briefs = {}, shipped = [] } = stored ?? {};
   return readBriefs(root).map((b) => {
@@ -67,215 +36,125 @@ function view(root, stored) {
   });
 }
 
-// -1 for a brief with no mark, so rank + 1 indexes STAGES.
-const rank = (state, brief) => OLD_MARKS.indexOf(state.briefs[brief.nn]);
-const doneBriefs = (root, state) => readBriefs(root).filter((b) => state.briefs[b.nn] === 'done').map((b) => b.nn);
+const SEMICOLON = 'A check command cannot contain ";". Join the steps with && so that a failing step fails the whole check.';
 
-const SEMICOLON = 'The check command cannot contain ";". Join the steps with && so that a failing step fails the whole check.';
-
-function checkProblem(root, state) {
-  if (!state.check) return 'No check command is set yet.';
-  const run = spawnSync(state.check, { shell: true, cwd: root, encoding: 'utf8' });
+function checkProblem(root, command) {
+  if (!command) return 'No check command is set yet.';
+  const run = spawnSync(command, { shell: true, cwd: root, encoding: 'utf8' });
   if (run.status === 0) return null;
   // Only the tail reaches the session; the full output is the check's own job to keep.
   const tail = `${run.stdout ?? ''}${run.stderr ?? ''}`.trimEnd().split('\n').slice(-30).join('\n');
-  return `The check command "${state.check}" did not pass.${tail ? `\n${tail}` : ''}`;
+  return `The check command "${command}" did not pass.${tail ? `\n${tail}` : ''}`;
 }
 
-function doneWhenItems(note) {
-  const lines = note.split('\n');
-  const start = lines.findIndex((l) => l.trim() === '## Done when');
-  if (start === -1) return 0;
-  const after = lines.slice(start + 1);
-  const end = after.findIndex((l) => l.startsWith('## '));
-  return (end === -1 ? after : after.slice(0, end)).filter((l) => l.startsWith('- ')).length;
+const USAGE = 'Use one of: init [--existing "<cmd>"], next, mark <NN> approved|built, mark live [NN ...], mark restarted, set-check "<cmd>", or set-quick "<cmd>".';
+const noBrief = (nn) => `There is no brief ${nn} in the briefs file.`;
+
+// Writes only the keys given, so every other key keeps its value and its place; `entries` join the history.
+function save(root, stored, keys, entries = []) {
+  writeState(root, { ...stored, ...keys, ...(entries.length && { history: [...(stored.history ?? []), ...entries] }) });
 }
 
-const REQUIRES = {
-  prototyped(root, state, b) {
-    const examples = screensFor(root, b.nn);
-    if (!examples.length) return `Brief ${b.nn} has no examples in the prototype map yet.`;
-    const missing = examples.find((f) => !fs.existsSync(path.join(dir(root), 'prototype', f)));
-    if (missing) return `Brief ${b.nn} names ${missing} in the prototype map, but that file does not exist.`;
-    const { ok, problems } = checkPrototype(root);
-    return ok ? null : `The prototype check found ${problems.length} problem(s), the first being: ${problems[0]}`;
-  },
-  // The owner's yes to the prototype is the confirmation.
-  confirmed: () => null,
-  noted(root, state, b) {
-    if (!state.stack) return 'The stack is not settled yet.';
-    const rel = `build-notes/${b.nn}-${b.slug}.md`;
-    const note = read(root, rel);
-    if (note === null) return `The build note sidekik/${rel} does not exist yet.`;
-    if (!has(note, /^## Reuse\s*$/m)) return `The build note sidekik/${rel} needs a "## Reuse" section.`;
-    return doneWhenItems(note) ? null : `The build note sidekik/${rel} needs a "## Done when" section with at least one item.`;
-  },
-  built(root, state, b) {
-    const size = sizeSince(root, state.bases[b.nn]);
-    // A brief committed before another of its wave was marked built was measured there, so it may be empty here.
-    const noted = state.history.findLast((h) => h.brief === b.nn && h.mark === 'noted' && !h.refused)?.at;
-    const measuredWithAnother = state.history.some((h) => h.mark === 'built' && !h.refused && h.at > noted);
-    if (size && !(size.code + size.tests + size.removed) && !measuredWithAnother) {
-      return `Nothing has been committed since brief ${b.nn}'s starting point, so there is nothing built yet. Commit the brief, then mark it built before you commit the next one.`;
-    }
-    return checkProblem(root, state);
-  },
-  reviewed(root, state, b) {
-    const review = read(root, `reviews/${b.nn}.md`);
-    if (review === null) return `The review file sidekik/reviews/${b.nn}.md does not exist yet.`;
-    if (has(review, /^- \[bug\]/m)) return `The review of brief ${b.nn} still has bugs that are not fixed.`;
-    // A clean review changed nothing, and its commit passed the check at built; fixes and cuts are checked where they stand.
-    return has(review, /^- \[(fixed|cut)\]/m) ? checkProblem(root, state) : null;
-  },
-  // The close stage's lesson line is read by learn at a tidy; no mark waits on it.
-  done: () => null,
-};
-
-function markBrief(root, state, nn, mark) {
-  const brief = readBriefs(root).find((b) => b.nn === nn);
-  if (!brief) return `There is no brief ${nn} in the briefs file.`;
-  if (!OLD_MARKS.includes(mark)) return `"${mark}" is not a mark; the marks are ${OLD_MARKS.join(', ')}.`;
-  const expected = OLD_MARKS[rank(state, brief) + 1];
-  if (mark !== expected) {
-    return expected ? `Brief ${nn} can only be marked ${expected} next, not ${mark}.` : `Brief ${nn} is already done.`;
-  }
-  const problem = REQUIRES[mark](root, state, brief);
+function markOne(root, stored, nn, mark) {
+  const brief = view(root, stored).find((b) => b.nn === nn);
+  if (!brief) return noBrief(nn);
+  if (brief.mark === 'live') return `Brief ${nn} is already live.`;
+  const expected = MARKS[MARKS.indexOf(brief.mark) + 1];
+  if (mark !== expected) return `Brief ${nn} can only be marked ${expected} next, not ${mark}.`;
+  // The quick check stands in for the full one at built; the full one runs once, at live.
+  const problem = mark === 'built' && checkProblem(root, stored.quick || stored.check);
   if (problem) return problem;
-  state.briefs[nn] = mark;
-  if (mark === 'noted') state.bases[nn] = git(root, 'rev-parse', 'HEAD');
-  const size = mark === 'built' && sizeSince(root, state.bases[nn]);
-  if (size) {
-    state.sizes[nn] = size;
-    // The next brief of the same wave is measured and reviewed from here.
-    const head = git(root, 'rev-parse', 'HEAD');
-    for (const b of readBriefs(root)) if (state.briefs[b.nn] === 'noted') state.bases[b.nn] = head;
-  }
+  save(root, stored, { marks: { ...stored.marks, [nn]: mark } }, [{ brief: nn, mark, at: now() }]);
+  console.log(`Brief ${nn} is now marked ${mark}.`);
   return null;
 }
 
-function markBriefed(root, state) {
-  if (!readBriefs(root).length) return 'The briefs file has no brief lines yet.';
-  state.briefed = true;
-  return null;
-}
-
-function markStack(root, state) {
-  const briefs = readBriefs(root);
-  if (!briefs.length || briefs.some((b) => rank(state, b) < 1)) return 'Every brief must be confirmed before the stack is settled.';
-  const stack = read(root, 'stack.md');
-  if (!has(stack, /^## Picks\s*$/m) || !has(stack, /^## Your steps\s*$/m)) {
-    return 'The stack file needs a "## Picks" section and a "## Your steps" section.';
+function markLive(root, stored, named) {
+  const briefs = view(root, stored);
+  const nns = named.length ? named : briefs.filter((b) => b.mark === 'built').map((b) => b.nn);
+  if (!nns.length) return 'There is no built brief waiting to go live.';
+  for (const nn of nns) {
+    const brief = briefs.find((b) => b.nn === nn);
+    if (!brief) return noBrief(nn);
+    if (brief.mark === 'live') return `Brief ${nn} is already live.`;
+    if (brief.mark !== 'built') return `Brief ${nn} is not built, so it cannot go live.`;
+    if (has(read(root, `reviews/${nn}.md`), /^- \[bug\]/m)) return `The review of brief ${nn} still has bugs that are not fixed.`;
   }
-  if (read(root, 'model.md') === null) return 'The data design file sidekik/model.md does not exist yet.';
-  const problem = checkProblem(root, state);
+  const problem = checkProblem(root, stored.check);
   if (problem) return problem;
-  const loose = uncommitted(root);
-  if (loose) return `The skeleton must be committed before the stack is settled, so that every brief has a starting point: ${loose}.`;
-  state.stack = true;
+  const at = now();
+  save(root, stored, { marks: { ...stored.marks, ...Object.fromEntries(nns.map((nn) => [nn, 'live'])) } },
+    nns.map((nn) => ({ brief: nn, mark: 'live', at })));
+  console.log(`Now live: ${nns.join(', ')}.`);
   return null;
 }
 
-function markTidying(root, state) {
-  state.tidyBase = git(root, 'rev-parse', 'HEAD');
-  return null;
-}
-
-function markTidied(root, state) {
-  const last = state.history.findLast((h) => !h.brief && !h.refused && ['tidying', 'tidied'].includes(h.mark));
-  if (last?.mark !== 'tidying') return 'The tidy has not started yet; mark tidying first.';
-  const problem = checkProblem(root, state);
-  if (problem) return problem;
-  state.tidied = doneBriefs(root, state).length;
-  state.tidyBase = null;
-  return null;
-}
-
-function markShipped(root, state, named = []) {
-  const done = doneBriefs(root, state);
-  const briefs = named.length ? named : done.filter((nn) => !state.shipped.includes(nn));
-  if (!briefs.length) return 'There is no finished brief waiting to be shipped.';
-  const notDone = briefs.find((nn) => !done.includes(nn));
-  if (notDone) return `Brief ${notDone} is not finished, so it cannot be marked live.`;
-  state.shipped = [...new Set([...state.shipped, ...briefs])].sort();
-  return null;
-}
-
-const stageOf = (state, b) => STAGES[rank(state, b) + 1];
-
-// `also` lists the other briefs whose own next stage is the same.
-function nextStep(root, state) {
-  const briefs = readBriefs(root);
-  const withBrief = (brief) => ({ stage: stageOf(state, brief), brief,
-    also: briefs.filter((b) => b.nn !== brief.nn && stageOf(state, b) === stageOf(state, brief)).map((b) => b.nn) });
-  // The brief list stands once it is marked briefed, or work on a brief has begun (an older project).
-  if (!briefs.length || (!state.briefed && briefs.every((b) => rank(state, b) < 0))) return { stage: 'brief', also: [] };
-  if (!state.stack) {
-    const open = briefs.find((b) => rank(state, b) < 0) ?? briefs.find((b) => rank(state, b) < 1);
-    return open ? withBrief(open) : { stage: 'stack', also: [] };
+function markRestarted(root, stored) {
+  if ('v' in stored) {
+    console.log('This project is already restarted.');
+    return null;
   }
-  const done = doneBriefs(root, state).length;
-  // A tidy comes between briefs, never over a half-built one.
-  const midBuild = briefs.some((b) => rank(state, b) >= OLD_MARKS.indexOf('noted') && state.briefs[b.nn] !== 'done');
-  if ((done - state.tidied >= 5 && !midBuild) || state.tidyBase) return { stage: 'tidy', also: [] };
-  // The brief furthest along goes first, so approved work reaches live before new work is prototyped; ties by number.
-  const open = briefs.filter((b) => state.briefs[b.nn] !== 'done');
-  const brief = open.reduce((best, b) => (rank(state, b) > rank(state, best) ? b : best), open[0]);
-  if (brief) return withBrief(brief);
-  if (state.tidied < done) return { stage: 'tidy', also: [] };
-  return { stage: briefs.some((b) => !state.shipped.includes(b.nn)) ? 'ship' : 'idle', also: [] };
+  save(root, stored, { v: 1 }, [{ brief: null, mark: 'restarted', at: now() }]);
+  console.log(`This project is restarted on sidekik ${version}.`);
+  return null;
 }
 
-function printNext(root, state) {
-  const { stage, brief, also } = nextStep(root, state);
-  const stageFile = stage === 'idle' ? 'none' : path.join(__dirname, '..', 'stages', `${stage}.md`);
-  console.log(`Stage: ${stage}`);
-  console.log(`Brief: ${brief ? `${brief.nn} ${brief.slug}: ${brief.sentence}` : 'none'}`);
-  console.log(`Read: ${stageFile} (sidekik ${version})`);
-  console.log(`Also at this stage: ${also.join(', ') || 'none'}`);
-  console.log(`Base: ${(brief && state.bases[brief.nn]) || 'none'}`);
+function mark(root, stored, [a, b, ...more]) {
+  if (OLD_NAMES.includes(a) || OLD_NAMES.includes(b)) {
+    return `"${OLD_NAMES.includes(a) ? a : b}" is not a mark in sidekik ${version}. The marks are approved, built and live. `
+      + `Read ${path.join(plugin, 'commands', 'go.md')} again before you continue.`;
+  }
+  if (a === 'restarted') return markRestarted(root, stored);
+  if (a === 'live') return markLive(root, stored, [b, ...more].filter(Boolean));
+  if (!/^\d\d$/.test(a ?? '')) return `"${a}" is not a mark; the marks are approved, built and live.`;
+  if (b === 'live') return markLive(root, stored, [a]);
+  if (b === undefined) return USAGE;
+  if (!MARKS.includes(b)) return `"${b}" is not a mark; the marks are approved, built and live.`;
+  return markOne(root, stored, a, b);
+}
+
+function printNext(root, stored) {
+  const briefs = view(root, stored);
+  const list = (m) => briefs.filter((b) => b.mark === m);
+  const none = (items) => items.join(', ') || 'none';
+  const approved = list('approved').map((b) => {
+    const note = `sidekik/build-notes/${b.nn}-${b.slug}.md`;
+    return `  ${b.nn} ${b.slug}: ${b.sentence}${read(root, `build-notes/${b.nn}-${b.slug}.md`) === null ? '' : ` (note: ${note})`}`;
+  });
+  console.log([
+    `sidekik ${version}. Guide: ${path.join(plugin, 'commands', 'go.md')}`,
+    ...('v' in stored ? [] : [`Restart due: read ${path.join(plugin, 'refs', 'restart.md')} and do it before other work.`]),
+    ...(approved.length ? ['Approved, to build:', ...approved] : ['Approved, to build: none']),
+    `Built, not live: ${none(list('built').map((b) => `${b.nn} ${b.slug}`))}`,
+    `Not started: ${none(list(null).map((b) => b.nn))}`,
+    `Live: ${list('live').length}`,
+    `Quick check: ${stored.quick || 'not set, so the full check runs at built'}`,
+    `Full check: ${stored.check || 'not set'}`,
+  ].join('\n'));
 }
 
 function main(root, [cmd, a, b, ...more]) {
   if (cmd === 'init') {
-    const existing = a === '--existing' ? b : null;
+    const existing = a === '--existing' ? b ?? null : null;
     if (existing?.includes(';')) return SEMICOLON;
     if (readState(root)) console.log('This project already has sidekik set up, so nothing was changed.');
     else {
-      writeState(root, { ...fresh(), check: existing, stack: Boolean(existing) });
+      writeState(root, { v: 1, check: existing, quick: null, marks: {}, history: [] });
       console.log('Sidekik is set up in this project.');
     }
     return null;
   }
   const stored = readState(root);
   if (!stored) return NO_SETUP;
-  const state = { ...fresh(), ...stored };
-  if (cmd === 'next') {
-    printNext(root, state);
-  }
-  else if (cmd === 'set-check' && a) {
+  if (cmd === 'next') printNext(root, stored);
+  else if ((cmd === 'set-check' || cmd === 'set-quick') && a) {
     if (a.includes(';')) return SEMICOLON;
-    writeState(root, { ...state, check: a });
-    console.log(`The check command is now "${a}".`);
-  } else if (cmd === 'reopen' && a === 'stack') {
-    if (!state.stack) return 'The stack is not settled, so there is nothing to reopen.';
-    state.stack = false;
-    state.history.push({ brief: null, mark: 'stack', reopen: true, at: new Date().toISOString() });
-    writeState(root, state);
-    console.log('The stack is open again.');
-  } else if (cmd === 'mark' && a) {
-    const markProject = { briefed: markBriefed, stack: markStack, tidying: markTidying, tidied: markTidied, shipped: markShipped }[a];
-    const problem = markProject ? markProject(root, state, [b, ...more].filter(Boolean)) : markBrief(root, state, a, b);
-    const entry = { brief: markProject ? null : a, mark: markProject ? a : b, at: new Date().toISOString(), ...(problem && { refused: true }) };
-    // A refused attempt leaves the stored state as it was, apart from the history.
-    writeState(root, { ...(problem ? stored : state), history: [...state.history, entry] });
-    if (problem) return problem;
-    const size = b === 'built' && state.sizes[a];
-    const tidy = a === 'tidied' && sizeSince(root, stored.tidyBase);
-    console.log({ briefed: 'The brief list is now agreed.', stack: 'The stack is now settled.', tidying: 'The tidy has started.', tidied: `The tidy is finished.${tidy ? ` It added ${tidy.code + tidy.tests} lines and removed ${tidy.removed}.` : ''}`,
-      shipped: `The finished briefs are now live: ${state.shipped.join(', ')}.` }[a]
-      ?? `Brief ${a} is now marked ${b}.${size ? ` It added ${size.code} lines of code and ${size.tests} lines of tests, and removed ${size.removed} lines, ${size.testsRemoved} of them tests.` : ''}`);
-  } else {
-    return 'Use one of: init [--existing "<cmd>"], next, mark <NN> <mark>, mark briefed|stack|tidying|tidied|shipped [NN ...], reopen stack, or set-check "<cmd>".';
+    const key = cmd === 'set-check' ? 'check' : 'quick';
+    save(root, stored, { [key]: a });
+    console.log(`The ${key} command is now "${a}".`);
+  } else if (cmd === 'mark' && a) return mark(root, stored, [a, b, ...more]);
+  else {
+    return USAGE;
   }
   return null;
 }
@@ -289,4 +168,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { MARKS, OLD_MARKS, view, fresh, readBriefs, rank, nextStep };
+module.exports = { MARKS, view, readBriefs };

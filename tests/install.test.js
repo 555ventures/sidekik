@@ -36,7 +36,7 @@ test('the installer writes an executable wrapper, silently', () => {
   fs.writeFileSync(path.join(proj, 'sidekik', 'state.json'), '{}');
   const run = spawnSync(file, ['next', '--root', proj], { encoding: 'utf8', shell: false, env: { ...process.env, PATH: [pathVar, path.dirname(process.execPath)].join(path.delimiter) } });
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /Stage: brief/);
+  assert.match(run.stdout, /Not started: 01/);
 });
 
 test('the installer says when ~/.local/bin is not on the PATH', () => {

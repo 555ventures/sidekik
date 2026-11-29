@@ -6,304 +6,229 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const scripts = path.join(__dirname, '..', 'plugin', 'scripts');
-const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'plugin', '.claude-plugin', 'plugin.json'), 'utf8')).version;
-const B1 = '01 booking-flow: Clients book in under a minute.';
-const B2 = '02 reminders: Clients get a reminder the day before.';
-const NOTE = '# Booking flow\n\n## Reuse\n- The kit form.\n\n## Done when\n- A client books in under a minute.\n';
-const IN_ROOT = 'test -f sidekik/briefs.md';
-const proto = (extra = '', row = '| book/start.html | 01 | start | |') => ({
-  'prototype/kit/kit.css': '.btn { color: black; }\n',
-  'prototype/book/start.html': `<link rel="stylesheet" href="../kit/kit.css"><button class="btn">Book</button>${extra}\n`,
-  'prototype/map/book.md': `| screen | brief | purpose | links |\n|---|---|---|---|\n${row}\n`,
-});
+const plugin = path.join(__dirname, '..', 'plugin');
+const version = JSON.parse(fs.readFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), 'utf8')).version;
+const GO = path.join(plugin, 'commands', 'go.md');
+const BRIEFS = '- 01 booking-flow: Clients book in under a minute.\n- 02 reminders: Clients get a reminder the day before.\n';
+const NO_ONE_BUILT = 'There is no built brief waiting to go live.';
+const SEMI = 'A check command cannot contain ";". Join the steps with && so that a failing step fails the whole check.';
 
-// A project with two briefs; `state` is merged into a fresh state (null for none), a null file is left out.
+// A project with two briefs; `state` is the state file (null for none), `files` the other files under sidekik/.
+// A check or quick command that is `ran:NAME` appends NAME to ran.log in the project, so a test can see what ran.
 function project(state = {}, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sidekik-state-'));
-  const all = { 'briefs.md': `- ${B1}\n- ${B2}\n`, ...files };
-  if (state) all['state.json'] = JSON.stringify({ check: null, stack: false, briefs: {}, ...state });
-  for (const [rel, text] of Object.entries(all).filter(([, t]) => t !== null)) {
+  const all = { 'briefs.md': BRIEFS, ...files };
+  if (state) all['state.json'] = JSON.stringify(state, null, 2) + '\n';
+  for (const [rel, text] of Object.entries(all)) {
     fs.mkdirSync(path.dirname(path.join(root, 'sidekik', rel)), { recursive: true });
     fs.writeFileSync(path.join(root, 'sidekik', rel), text);
   }
+  const stateFile = path.join(root, 'sidekik', 'state.json');
   const run = (...args) => {
-    const r = spawnSync(process.execPath, [path.join(scripts, 'state.js'), '--root', root, ...args], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(plugin, 'scripts', 'state.js'), '--root', root, ...args], { encoding: 'utf8' });
     return { code: r.status, out: r.stdout };
   };
-  const read = () => JSON.parse(fs.readFileSync(path.join(root, 'sidekik', 'state.json'), 'utf8'));
-  // A refusal changes nothing but the history.
-  const refused = (args, pattern) => {
-    const before = read();
+  const bytes = () => (fs.existsSync(stateFile) ? fs.readFileSync(stateFile, 'utf8') : null);
+  const read = () => JSON.parse(bytes());
+  const ran = () => (fs.existsSync(path.join(root, 'ran.log')) ? fs.readFileSync(path.join(root, 'ran.log'), 'utf8') : '');
+  // A refusal exits 1, says why, and leaves the state file byte for byte as it was.
+  const refused = (args, message) => {
+    const before = bytes();
     const r = run(...args);
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, pattern);
-    assert.deepEqual({ ...read(), history: null }, { ...before, history: null });
+    assert.equal(r.out, `${message}\n`);
+    assert.equal(bytes(), before);
   };
-  const write = (rel, text) => fs.writeFileSync(path.join(root, rel), text);
-  const git = (...args) => spawnSync('git', ['-C', root, '-c', 'user.name=test', '-c', 'user.email=test@example.com', ...args], { encoding: 'utf8' }).stdout.trim();
-  return { root, run, read, refused, write, git };
+  return { root, run, read, bytes, ran, refused };
 }
+const ran = (name) => `echo ${name} >> ran.log`;
 
-// The state files here lack the later fields, as an older state file would.
-test('next answers every row of the table', () => {
-  const rows = [
-    [{}, { 'briefs.md': null }, 'brief', 'none'],
-    [{}, { 'briefs.md': '# Briefs\n' }, 'brief', 'none'],
-    [{ briefed: false }, {}, 'brief', 'none'],
-    [{ briefed: true }, {}, 'prototype', B1, { also: '02' }],
-    [{ briefs: { '01': 'prototyped' } }, {}, 'prototype', B2],
-    [{ briefs: { '01': 'prototyped', '02': 'confirmed' } }, {}, 'look', B1],
-    [{ briefs: { '01': 'confirmed', '02': 'confirmed' } }, {}, 'stack', 'none'],
-    [{ stack: true, briefs: { '01': 'done' } }, {}, 'prototype', B2],
-    [{ stack: true, briefs: { '01': 'done' }, tidyBase: 'abc123' }, {}, 'tidy', 'none'],
-    [{ stack: true, briefs: { '01': 'done', '02': 'done', '03': 'done', '04': 'done', '05': 'done' } },
-      { 'briefs.md': ['01', '02', '03', '04', '05', '06'].map((nn) => `- ${nn} b: B.\n`).join('') }, 'tidy', 'none'],
-    [{ stack: true, briefs: { '01': 'done', '02': 'done', '03': 'done', '04': 'done', '05': 'done', '07': 'noted', '09': 'built' } },
-      { 'briefs.md': ['01', '02', '03', '04', '05', '07', '09'].map((nn) => `- ${nn} b: B.\n`).join('') }, 'review', '09 b: B.'],
-    [{ stack: true, briefs: { '01': 'prototyped' } }, {}, 'look', B1],
-    [{ stack: true, briefs: { '01': 'confirmed' } }, {}, 'note', B1],
-    [{ stack: true, briefs: { '02': 'confirmed' } }, {}, 'note', B2],
-    [{ stack: true, briefs: { '01': 'prototyped', '02': 'built' } }, {}, 'review', B2],
-    [{ stack: true, briefs: { '01': 'noted', '02': 'noted' }, bases: { '01': 'abc123' } }, {}, 'build', B1, { also: '02', base: 'abc123' }],
-    [{ stack: true, briefs: { '01': 'built' } }, {}, 'review', B1],
-    [{ stack: true, briefs: { '01': 'reviewed' } }, {}, 'close', B1],
-    [{ stack: true, briefs: { '01': 'done', '02': 'done' }, tidied: 1 }, {}, 'tidy', 'none'],
-    [{ stack: true, briefs: { '01': 'done', '02': 'done' }, tidied: 2 }, {}, 'ship', 'none'],
-    [{ stack: true, briefs: { '01': 'done', '02': 'done' }, tidied: 2, shipped: ['01', '02'] }, {}, 'idle', 'none'],
-  ];
-  for (const [state, files, stage, brief, { also = 'none', base = 'none' } = {}] of rows) {
-    const read = stage === 'idle' ? 'none' : path.join(scripts, '..', 'stages', `${stage}.md`);
-    assert.equal(project(state, files).run('next').out,
-      `Stage: ${stage}\nBrief: ${brief}\nRead: ${read} (sidekik ${version})\nAlso at this stage: ${also}\nBase: ${base}\n`,
-      `${stage} ${JSON.stringify(state)}`);
-  }
-});
-
-test('mark briefed needs brief lines', () => {
-  const p = project({}, { 'briefs.md': '# Briefs\n' });
-  p.refused(['mark', 'briefed'], /no brief lines/);
-  assert.match(p.run('next').out, /^Stage: brief\n/);
-  const q = project();
-  const r = q.run('mark', 'briefed');
-  assert.equal(r.code, 0, r.out);
-  assert.equal(r.out, 'The brief list is now agreed.\n');
-  assert.equal(q.read().briefed, true);
-  assert.match(q.run('next').out, /^Stage: prototype\n/);
-});
-
-test('init writes a fresh state once, and --existing settles the stack', () => {
+test('init writes the fresh shape in order, and with --existing sets the check', () => {
   const p = project(null);
-  assert.equal(p.run('init').code, 0);
-  assert.deepEqual(p.read(), { check: null, stack: false, briefed: false,
-    bases: {}, sizes: {}, tidied: 0, tidyBase: null, shipped: [], history: [], briefs: {} });
-  p.run('set-check', 'npm test');
-  assert.match(p.run('init', '--existing', 'make test').out, /nothing was changed/);
-  assert.equal(p.read().check, 'npm test');
-
-  const existing = project(null);
-  existing.run('init', '--existing', 'make test');
-  assert.deepEqual([existing.read().stack, existing.read().check], [true, 'make test']);
-
-  const joined = project(null);
-  assert.match(joined.run('init', '--existing', 'lint; test').out, /cannot contain ";"/);
-  assert.equal(joined.run('init').out, 'Sidekik is set up in this project.\n', 'the refused init left no state behind');
+  assert.deepEqual(p.run('init'), { code: 0, out: 'Sidekik is set up in this project.\n' });
+  assert.equal(p.bytes(), '{\n  "v": 1,\n  "check": null,\n  "quick": null,\n  "marks": {},\n  "history": []\n}\n');
+  const q = project(null);
+  q.run('init', '--existing', 'pnpm check');
+  assert.equal(q.read().check, 'pnpm check');
+  assert.deepEqual(Object.keys(q.read()), ['v', 'check', 'quick', 'marks', 'history']);
 });
 
-test('a failing check shows only the tail of its output', () => {
-  const p = project({ stack: true, check: 'seq 1 40 && exit 1', briefs: { '01': 'built' } }, { 'reviews/01.md': '- [fixed] a\n' });
-  const r = p.run('mark', '01', 'reviewed');
-  assert.equal(r.code, 1);
-  assert.match(r.out, /did not pass\.\n11\n/);
-  assert.doesNotMatch(r.out, /\n10\n/);
+test('init on a set-up project changes nothing, and init --existing refuses a semicolon', () => {
+  const p = project({ check: 'a' });
+  const before = p.bytes();
+  assert.deepEqual(p.run('init'), { code: 0, out: 'This project already has sidekik set up, so nothing was changed.\n' });
+  assert.equal(p.bytes(), before);
+  const q = project(null);
+  assert.deepEqual(q.run('init', '--existing', 'a; b'), { code: 1, out: `${SEMI}\n` });
+  assert.equal(q.bytes(), null);
 });
 
-test('a mark is refused unless it follows the current one', () => {
-  project({ briefs: { '01': 'prototyped' } }).refused(['mark', '01', 'built'], /only be marked confirmed/);
-});
-
-test('prototyped needs every mapped file to exist and a clean prototype check', () => {
-  project({}, proto('', '| book/start.html | 01 | start | |\n| book/pay.html | 01 | pay | |')).refused(['mark', '01', 'prototyped'], /Brief 01 names book\/pay\.html in the prototype map, but that file does not exist\./);
-  project({}, proto('<style>b{}</style>')).refused(['mark', '01', 'prototyped'], /style/);
-  const p = project({}, proto());
-  assert.equal(p.run('mark', '01', 'prototyped').code, 0);
-  assert.equal(p.read().briefs['01'], 'prototyped');
-  // An older map still has a status in the third cell; it is ignored.
-  const old = project({}, proto('', '| book/start.html | 01 | planned | start | |'));
-  assert.equal(old.run('mark', '01', 'prototyped').code, 0);
-});
-
-test('fields of an older state file that nothing reads are kept as they are', () => {
-  // An older state file still carries the approval fields; they are kept as they are and read by nothing.
-  const old = { approved: { '01': 'old-hash' }, approvals: { '01': { count: 1 } } };
-  const p = project({ stack: true, briefs: { '01': 'prototyped', '02': 'prototyped' }, ...old },
-    { ...proto('done'), 'build-notes/01-booking-flow.md': NOTE });
-  assert.equal(p.run('mark', '01', 'confirmed').code, 0);
-  assert.equal(p.run('mark', '02', 'confirmed').code, 0);
-  p.write('sidekik/prototype/book/start.html', '<button class="btn">Book now</button>\n');
-  assert.doesNotMatch(p.run('next').out, /Changed since approval/);
-  assert.equal(p.run('mark', '01', 'noted').code, 0);
-  assert.deepEqual([p.read().approved, p.read().approvals], [old.approved, old.approvals]);
-  const r = p.run('reconfirm', '01');
-  assert.equal(r.code, 1);
-  assert.match(r.out, /^Use one of: /);
-  assert.doesNotMatch(r.out, /reconfirm/);
-});
-
-test('noted needs the stack settled and a build note with a reuse section and a done-when item', () => {
-  const state = { stack: true, briefs: { '01': 'confirmed' } };
-  project({ ...state, stack: false }, { 'build-notes/01-booking-flow.md': NOTE }).refused(['mark', '01', 'noted'], /stack is not settled/);
-  const p = project(state, { 'build-notes/01-booking-flow.md': NOTE.replace('## Reuse', '## Notes') });
-  p.refused(['mark', '01', 'noted'], /Reuse/);
-  p.write('sidekik/build-notes/01-booking-flow.md', '# Booking flow\n\n## Reuse\n- The kit form.\n\n## Done when\n');
-  p.refused(['mark', '01', 'noted'], /Done when/);
-  p.write('sidekik/build-notes/01-booking-flow.md', NOTE);
-  assert.equal(p.run('mark', '01', 'noted').code, 0);
-  assert.equal(p.read().briefs['01'], 'noted');
-});
-
-test('noted records the git commit as the base, and built refuses an empty change, measures the commits since it, moves the base of a brief still waiting, and accepts that brief as measured with it', () => {
-  const p = project({ check: IN_ROOT, stack: true, briefs: { '01': 'confirmed' } }, { 'build-notes/01-booking-flow.md': NOTE });
-  for (const [rel, text] of Object.entries({ 'old.js': 'old\nlines\n', 'tests/old.js': 'x\n', '.gitignore': 'ignored/\n' })) {
-    fs.mkdirSync(path.dirname(path.join(p.root, rel)), { recursive: true });
-    p.write(rel, text);
+test('every command but init needs the setup first', () => {
+  const p = project(null);
+  for (const args of [['next'], ['mark', '01', 'approved'], ['set-check', 'true']]) {
+    assert.deepEqual(p.run(...args), { code: 1, out: 'This project has no sidekik setup yet; run init first.\n' }, args.join(' '));
   }
-  p.git('init', '-q');
-  p.git('add', '.');
-  p.git('commit', '-qm', 'start');
-  assert.equal(p.run('mark', '01', 'noted').code, 0);
-  assert.equal(p.read().bases['01'], p.git('rev-parse', 'HEAD'));
-  p.refused(['mark', '01', 'built'], /Nothing has been committed/);
-  p.write('old.js', 'new\n');
-  fs.rmSync(path.join(p.root, 'tests', 'old.js'));
-  const files = { 'src/book.js': 'a\nb\nc', 'tests/book.js': 'a\n', 'src/book.spec.js': 'a\n', 'spec/book.rb': 'a\n', 'pkg/book_test.go': 'a\n',
-    'app/test_book.py': 'a\n', 'src/latest_book.py': 'a\n', 'package-lock.json': 'a\n', 'sidekik/notes.md': 'a\n', 'ignored/big.js': 'a\n' };
-  for (const [rel, text] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(p.root, rel)), { recursive: true });
-    p.write(rel, text);
+});
+
+test('set-check and set-quick set only their own key, and refuse a semicolon', () => {
+  const p = project({ v: 1, check: null, quick: null, marks: {}, history: [] });
+  assert.deepEqual(p.run('set-check', 'pnpm check'), { code: 0, out: 'The check command is now "pnpm check".\n' });
+  assert.deepEqual(p.run('set-quick', 'pnpm test:changed'), { code: 0, out: 'The quick command is now "pnpm test:changed".\n' });
+  assert.deepEqual(p.read(), { v: 1, check: 'pnpm check', quick: 'pnpm test:changed', marks: {}, history: [] });
+  p.refused(['set-check', 'a; b'], SEMI);
+  p.refused(['set-quick', 'a; b'], SEMI);
+});
+
+test('mark approved writes the mark and one history entry', () => {
+  const p = project({ v: 1, check: null, quick: null, marks: {}, history: [] });
+  assert.deepEqual(p.run('mark', '02', 'approved'), { code: 0, out: 'Brief 02 is now marked approved.\n' });
+  const { marks, history } = p.read();
+  assert.deepEqual(marks, { '02': 'approved' });
+  assert.equal(history.length, 1);
+  assert.deepEqual({ ...history[0], at: null }, { brief: '02', mark: 'approved', at: null });
+  assert.ok(!Number.isNaN(Date.parse(history[0].at)));
+});
+
+test('a mark for a brief with no line, or out of order, is refused and writes nothing', () => {
+  const p = project({ v: 1, check: 'true', quick: null, marks: { '01': 'approved', '02': 'live' }, history: [] });
+  p.refused(['mark', '09', 'approved'], 'There is no brief 09 in the briefs file.');
+  p.refused(['mark', '01', 'approved'], 'Brief 01 can only be marked built next, not approved.');
+  p.refused(['mark', '02', 'built'], 'Brief 02 is already live.');
+  const fresh = project({ v: 1, check: 'true', quick: null, marks: {}, history: [] });
+  fresh.refused(['mark', '01', 'built'], 'Brief 01 can only be marked approved next, not built.');
+});
+
+test('mark built runs the quick command, and the check when there is no quick command', () => {
+  const marks = { '01': 'approved', '02': 'approved' };
+  const both = project({ v: 1, check: ran('full'), quick: ran('quick'), marks, history: [] });
+  assert.deepEqual(both.run('mark', '01', 'built'), { code: 0, out: 'Brief 01 is now marked built.\n' });
+  assert.equal(both.ran(), 'quick\n');
+  assert.equal(both.read().marks['01'], 'built');
+  const only = project({ v: 1, check: ran('full'), quick: null, marks, history: [] });
+  only.run('mark', '02', 'built');
+  assert.equal(only.ran(), 'full\n');
+});
+
+test('mark built refuses when neither command is set, and shows the tail of a failing one', () => {
+  const marks = { '01': 'approved' };
+  project({ v: 1, check: null, quick: null, marks, history: [] }).refused(['mark', '01', 'built'], 'No check command is set yet.');
+  const cmd = 'seq 1 40 && exit 1';
+  const p = project({ v: 1, check: 'true', quick: cmd, marks, history: [] });
+  const before = p.bytes();
+  const r = p.run('mark', '01', 'built');
+  assert.equal(r.code, 1);
+  assert.equal(r.out, `The check command "${cmd}" did not pass.\n${Array.from({ length: 30 }, (_, i) => i + 11).join('\n')}\n`);
+  assert.equal(p.bytes(), before);
+});
+
+test('mark live runs the full check once for all built briefs, never the quick one, and names them', () => {
+  const p = project({ v: 1, check: ran('full'), quick: ran('quick'), marks: { '01': 'built', '02': 'built' }, history: [] });
+  assert.deepEqual(p.run('mark', 'live'), { code: 0, out: 'Now live: 01, 02.\n' });
+  assert.equal(p.ran(), 'full\n');
+  const { marks, history } = p.read();
+  assert.deepEqual(marks, { '01': 'live', '02': 'live' });
+  assert.deepEqual(history.map((h) => [h.brief, h.mark]), [['01', 'live'], ['02', 'live']]);
+});
+
+test('mark live NN and mark NN live take one brief, and leave the others built', () => {
+  const state = () => ({ v: 1, check: 'true', quick: null, marks: { '01': 'built', '02': 'built' }, history: [] });
+  const a = project(state());
+  assert.equal(a.run('mark', 'live', '02').out, 'Now live: 02.\n');
+  assert.deepEqual(a.read().marks, { '01': 'built', '02': 'live' });
+  const b = project(state());
+  assert.equal(b.run('mark', '01', 'live').out, 'Now live: 01.\n');
+  assert.deepEqual(b.read().marks, { '01': 'live', '02': 'built' });
+});
+
+test('mark live refuses what is not built, already live, unknown or empty', () => {
+  const p = project({ v: 1, check: 'true', quick: null, marks: { '01': 'approved', '02': 'live' }, history: [] });
+  p.refused(['mark', 'live', '01'], 'Brief 01 is not built, so it cannot go live.');
+  p.refused(['mark', 'live', '02'], 'Brief 02 is already live.');
+  p.refused(['mark', 'live', '07'], 'There is no brief 07 in the briefs file.');
+  p.refused(['mark', 'live'], NO_ONE_BUILT);
+});
+
+test('mark live refuses on a bug in the review, but not on a missing review or an owner question', () => {
+  const state = { v: 1, check: 'true', quick: null, marks: { '01': 'built' }, history: [] };
+  project(state, { 'reviews/01.md': '- [fixed] Rounding.\n- [bug] Total is off.\n' })
+    .refused(['mark', 'live'], 'The review of brief 01 still has bugs that are not fixed.');
+  assert.equal(project(state, { 'reviews/01.md': '- [owner] Copy tone.\n' }).run('mark', 'live').code, 0);
+  assert.equal(project(state).run('mark', 'live').code, 0);
+});
+
+test('mark live refuses when the full check fails or is not set, and marks nothing', () => {
+  const marks = { '01': 'built' };
+  project({ v: 1, check: null, quick: 'true', marks, history: [] }).refused(['mark', 'live'], 'No check command is set yet.');
+  project({ v: 1, check: 'echo broken && exit 1', quick: 'true', marks, history: [] })
+    .refused(['mark', 'live'], 'The check command "echo broken && exit 1" did not pass.\nbroken');
+});
+
+test('mark live does not write the old shipped key', () => {
+  const p = project({ check: 'true', briefs: { '01': 'done' }, shipped: [], history: [] });
+  p.run('mark', 'live');
+  assert.deepEqual(p.read().shipped, []);
+  assert.deepEqual(p.read().marks, { '01': 'live' });
+});
+
+test('mark restarted sets v once and says so the second time', () => {
+  const p = project({ check: 'true', history: [] });
+  assert.deepEqual(p.run('mark', 'restarted'), { code: 0, out: `This project is restarted on sidekik ${version}.\n` });
+  const { v, history } = p.read();
+  assert.equal(v, 1);
+  assert.deepEqual(history.map((h) => [h.brief, h.mark]), [[null, 'restarted']]);
+  const before = p.bytes();
+  assert.deepEqual(p.run('mark', 'restarted'), { code: 0, out: 'This project is already restarted.\n' });
+  assert.equal(p.bytes(), before);
+});
+
+test('a mark of the old versions is sent back to the guide, in place of the number or after it', () => {
+  const p = project({ v: 1, check: 'true', quick: null, marks: {}, history: [] });
+  for (const old of ['prototyped', 'confirmed', 'noted', 'reviewed', 'done']) {
+    p.refused(['mark', '01', old], `"${old}" is not a mark in sidekik ${version}. The marks are approved, built and live. Read ${GO} again before you continue.`);
   }
-  p.refused(['mark', '01', 'built'], /Nothing has been committed/);
-  const waiting = p.read();
-  fs.writeFileSync(path.join(p.root, 'sidekik', 'state.json'), JSON.stringify({ ...waiting, briefs: { ...waiting.briefs, '02': 'noted' }, bases: { ...waiting.bases, '02': waiting.bases['01'] },
-    history: [...waiting.history, { brief: '02', mark: 'noted', at: new Date().toISOString() }] }));
-  p.git('add', '-A');
-  p.git('commit', '-qm', '01 booking-flow');
-  assert.equal(p.run('mark', '01', 'built').out, 'Brief 01 is now marked built. It added 5 lines of code and 5 lines of tests, and removed 3 lines, 1 of them tests.\n');
-  assert.deepEqual(p.read().sizes, { '01': { code: 5, tests: 5, removed: 3, testsRemoved: 1 } });
-  assert.equal(p.read().bases['02'], p.git('rev-parse', 'HEAD'));
-  // 02 was committed before 01 was marked, so it has nothing of its own left to measure.
-  assert.equal(p.run('mark', '02', 'built').code, 0);
+  for (const old of ['briefed', 'stack', 'tidying', 'tidied', 'shipped']) {
+    p.refused(['mark', old], `"${old}" is not a mark in sidekik ${version}. The marks are approved, built and live. Read ${GO} again before you continue.`);
+  }
 });
 
-test('built needs a check command that passes when run from the project root', () => {
-  const p = project({ stack: true, briefs: { '01': 'noted' } });
-  p.refused(['mark', '01', 'built'], /No check command/);
-  p.refused(['set-check', 'npm test; npm run lint'], /cannot contain ";"\. Join the steps with &&/);
-  p.run('set-check', 'exit 1');
-  p.refused(['mark', '01', 'built'], /did not pass/);
-  p.run('set-check', IN_ROOT);
-  assert.equal(p.run('mark', '01', 'built').code, 0);
-  assert.equal(p.read().briefs['01'], 'built');
+test('an unknown mark and an unknown command are refused with what is allowed', () => {
+  const p = project({ v: 1, check: 'true', quick: null, marks: {}, history: [] });
+  p.refused(['mark', '01', 'shiny'], '"shiny" is not a mark; the marks are approved, built and live.');
+  p.refused(['mark', 'shiny'], '"shiny" is not a mark; the marks are approved, built and live.');
+  const usage = 'Use one of: init [--existing "<cmd>"], next, mark <NN> approved|built, mark live [NN ...], mark restarted, set-check "<cmd>", or set-quick "<cmd>".';
+  p.refused(['reopen', 'stack'], usage);
+  p.refused(['mark', '01'], usage);
 });
 
-test('reviewed needs every bug in the review resolved', () => {
-  const state = { check: IN_ROOT, stack: true, briefs: { '01': 'built' } };
-  project(state, { 'reviews/01.md': '- [fixed] a\n- [bug] Double booking.\n' }).refused(['mark', '01', 'reviewed'], /bugs/);
-  const p = project(state, { 'reviews/01.md': '- [fixed] Double booking.\n- [owner] Copy tone.\n' });
-  assert.equal(p.run('mark', '01', 'reviewed').code, 0);
-  assert.equal(p.read().briefs['01'], 'reviewed');
+test('next prints the guide, the approved briefs with their notes, and the checks', () => {
+  const briefs = [['05', 'tip-jar'], ['06', 'share-link'], ['07', 'new-book'], ['08', 'rename-book'], ['09', 'a'], ['10', 'b'], ['27', 'c']]
+    .map(([nn, slug]) => `- ${nn} ${slug}: ${slug === 'new-book' ? 'Owners open a new book.' : slug === 'rename-book' ? 'Owners rename a book.' : 'X.'}\n`).join('');
+  const p = project({ v: 1, check: 'pnpm check', quick: 'pnpm test:changed',
+    marks: { '05': 'built', '06': 'built', '07': 'approved', '08': 'approved', '27': 'live' }, history: [] },
+  { 'briefs.md': briefs, 'build-notes/07-new-book.md': 'Note.\n' });
+  const before = p.bytes();
+  assert.deepEqual(p.run('next'), { code: 0, out: `sidekik ${version}. Guide: ${GO}
+Approved, to build:
+  07 new-book: Owners open a new book. (note: sidekik/build-notes/07-new-book.md)
+  08 rename-book: Owners rename a book.
+Built, not live: 05 tip-jar, 06 share-link
+Not started: 09, 10
+Live: 1
+Quick check: pnpm test:changed
+Full check: pnpm check
+` });
+  assert.equal(p.bytes(), before);
 });
 
-test('reviewed runs the check only when the review fixed or cut something', () => {
-  const state = { check: 'false', stack: true, briefs: { '01': 'built' } };
-  assert.equal(project(state, { 'reviews/01.md': 'No proven bugs.\n' }).run('mark', '01', 'reviewed').code, 0);
-  project(state, { 'reviews/01.md': '- [fixed] a bug\n' }).refused(['mark', '01', 'reviewed'], /did not pass/);
-  project(state, { 'reviews/01.md': '- [cut] dead code\n' }).refused(['mark', '01', 'reviewed'], /did not pass/);
-});
-
-test('done needs only the reviewed mark, no lesson line, and every attempt joins the history', () => {
-  const p = project({ stack: true, briefs: { '01': 'built' } }, { 'reviews/01.md': 'No proven bugs.\n' });
-  p.refused(['mark', '01', 'done'], /only be marked reviewed next, not done/);
-  assert.equal(p.run('mark', '01', 'reviewed').code, 0);
-  assert.equal(p.run('mark', '01', 'done').code, 0);
-  assert.equal(p.read().briefs['01'], 'done');
-  const history = p.read().history.filter((h) => h.mark === 'done');
-  assert.deepEqual(history.map(({ brief, mark, refused }) => [brief, mark, refused]), [['01', 'done', true], ['01', 'done', undefined]]);
-  assert.equal(new Date(history[1].at).toISOString(), history[1].at);
-});
-
-test('the stack mark needs confirmed briefs, a complete stack file, a data design, a passing check and a committed skeleton', () => {
-  const state = { check: IN_ROOT, briefs: { '01': 'confirmed', '02': 'confirmed' } };
-  const stack = { 'stack.md': '## Picks\n- Node\n\n## Your steps\n- None.\n', 'model.md': '# Data\n' };
-  project({ ...state, briefs: { '01': 'confirmed' } }, stack).refused(['mark', 'stack'], /Every brief/);
-  project(state, { ...stack, 'stack.md': '## Picks\n- Node\n' }).refused(['mark', 'stack'], /Your steps/);
-  project(state, { ...stack, 'model.md': null }).refused(['mark', 'stack'], /model\.md/);
-  project({ ...state, check: 'exit 1' }, stack).refused(['mark', 'stack'], /did not pass/);
-  const p = project(state, stack);
-  p.refused(['mark', 'stack'], /nothing is committed yet/);
-  p.git('init', '-q');
-  p.write('app.js', 'x\n');
-  p.git('add', 'app.js');
-  p.git('commit', '-qm', 'skeleton');
-  p.write('new.js', 'x\n');
-  p.refused(['mark', 'stack'], /new\.js is not committed/);
-  p.git('add', 'new.js');
-  p.git('commit', '-qm', 'more');
-  assert.equal(p.run('mark', 'stack').code, 0);
-  assert.equal(p.read().stack, true);
-});
-
-test('reopen stack unsettles a settled stack, and it can be marked again', () => {
-  project({ stack: false }).refused(['reopen', 'stack'], /nothing to reopen/);
-  const state = { stack: true, check: IN_ROOT, briefs: { '01': 'confirmed', '02': 'confirmed' } };
-  const stack = { 'stack.md': '## Picks\n- Node\n\n## Your steps\n- None.\n', 'model.md': '# Data\n' };
-  const p = project(state, stack);
-  p.git('init', '-q');
-  p.write('app.js', 'x\n');
-  p.git('add', 'app.js');
-  p.git('commit', '-qm', 'skeleton');
-  assert.equal(p.run('reopen', 'stack').code, 0);
-  assert.equal(p.read().stack, false);
-  const [entry] = p.read().history;
-  assert.deepEqual({ ...entry, at: null }, { brief: null, mark: 'stack', reopen: true, at: null });
-  assert.match(p.run('next').out, /stack/);
-  assert.equal(p.run('mark', 'stack').code, 0);
-  assert.equal(p.read().stack, true);
-});
-
-test('the shipped mark records named done briefs, or every done brief not yet shipped, and joins the history with no brief', () => {
-  const state = { stack: true, briefs: { '01': 'done', '02': 'done', '03': 'built' } };
-  project({ ...state, shipped: ['01', '02'] }).refused(['mark', 'shipped'], /no finished brief waiting/);
-  project(state).refused(['mark', 'shipped', '03'], /Brief 03 is not finished/);
-  const p = project({ ...state, tidied: 0 });
-  const first = p.run('mark', 'shipped', '01');
-  assert.equal(first.code, 0);
-  assert.match(first.out, /now live: 01\./);
-  assert.deepEqual(p.read().shipped, ['01']);
-  assert.equal(p.run('mark', 'shipped').code, 0);
-  assert.deepEqual(p.read().shipped, ['01', '02']);
-  assert.deepEqual(p.read().history.slice(-2).map(({ brief, mark }) => ({ brief, mark })), [{ brief: null, mark: 'shipped' }, { brief: null, mark: 'shipped' }]);
-});
-
-test('the tidy stage: tidied needs tidying first and a passing check, and lessons are not counted', () => {
-  // An old lessons file with one cause three times and no guard line holds nothing.
-  const lessons = '- 01: [built-twice] a\n- fix: [built-twice] b\n- fix: [built-twice] c\n';
-  const p = project({ check: IN_ROOT, stack: true, briefs: { '01': 'done', '02': 'done' } }, { 'lessons.md': lessons });
-  p.write('a.js', 'a\nb\n');
-  p.git('init', '-q');
-  p.git('add', '.');
-  p.git('commit', '-qm', 'start');
-  p.refused(['mark', 'tidied'], /mark tidying first/);
-  assert.equal(p.run('mark', 'tidying').code, 0);
-  assert.equal(p.read().tidyBase, p.git('rev-parse', 'HEAD'));
-  p.run('set-check', 'exit 1');
-  p.refused(['mark', 'tidied'], /did not pass/);
-  p.run('set-check', IN_ROOT);
-  p.write('b.js', 'b\n');
-  p.git('add', '-A');
-  p.write('a.js', 'a\n');
-  p.git('add', '-A');
-  p.git('commit', '-qm', 'tidy');
-  assert.equal(p.run('mark', 'tidied').out, 'The tidy is finished. It added 1 lines and removed 1.\n');
-  assert.deepEqual([p.read().tidied, p.read().tidyBase], [2, null]);
+test('next with nothing in any list, no checks and no v says so and asks for the restart', () => {
+  const p = project({ marks: {}, history: [] }, { 'briefs.md': '# Empty\n' });
+  assert.equal(p.run('next').out, `sidekik ${version}. Guide: ${GO}
+Restart due: read ${path.join(plugin, 'refs', 'restart.md')} and do it before other work.
+Approved, to build: none
+Built, not live: none
+Not started: none
+Live: 0
+Quick check: not set, so the full check runs at built
+Full check: not set
+`);
 });

@@ -40,7 +40,7 @@ test('the screen shows what waits on the owner, the roadmap and the progress', (
 🗺️ Split the bill
    ✅ 01 even-split         live
    🔨 02 drinks-separately  built, yours to try
-   🛠️ 03 history            approved, being built
+   🛠️ 03 history            approved, to build
    ⬜ 04 share-link         not started
    🔨 05 tip-jar            built, yours to try
 
@@ -58,7 +58,7 @@ test('with nothing waiting the title falls back to the folder name, and no timin
   assert.equal(out, `🙋 Nothing is waiting on you.
 
 🗺️ ${path.basename(root)}
-   🛠️ 01 a   approved, being built
+   🛠️ 01 a   approved, to build
    ⬜ 02 bb  not started
 
 📈 Progress   1 of 2 approved · 0 of 2 built · 0 of 2 live
@@ -70,15 +70,15 @@ test('runs of two or more live, built or not started briefs collapse, and approv
   const { out } = status({ marks }, { 'briefs.md': briefsFile(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']) });
   assert.ok(out.includes(`   ✅ 01–03   live (3 briefs)
    🔨 04–05   built, yours to try (2 briefs)
-   🛠️ 06 b06  approved, being built
-   🛠️ 07 b07  approved, being built
+   🛠️ 06 b06  approved, to build
+   🛠️ 07 b07  approved, to build
    ⬜ 08–10   not started (3 briefs)
 `), out);
 });
 
 test('an old state file is shown through its old keys', () => {
   const { out } = status({ briefs: { '01': 'done', '02': 'done', '03': 'noted' }, shipped: ['01'] }, { 'briefs.md': briefsFile(['01', '02', '03']) });
-  assert.match(out, /✅ 01 b01 {2}live\n {3}🔨 02 b02 {2}built, yours to try\n {3}🛠️ 03 b03 {2}approved, being built\n/);
+  assert.match(out, /✅ 01 b01 {2}live\n {3}🔨 02 b02 {2}built, yours to try\n {3}🛠️ 03 b03 {2}approved, to build\n/);
   assert.match(out, /3 of 3 approved · 2 of 3 built · 1 of 3 live/);
 });
 

@@ -5,7 +5,7 @@ const { readState, read, rootFrom } = require('./lib/store');
 const { MARKS, view } = require('./state');
 
 // Each mark's icon and what the row says; a brief with no mark is not started.
-const ROW = { live: ['✅', 'live'], built: ['🔨', 'built, yours to try'], approved: ['🛠️', 'approved, being built'], none: ['⬜', 'not started'] };
+const ROW = { live: ['✅', 'live'], built: ['🔨', 'built, yours to try'], approved: ['🛠️', 'approved, to build'], none: ['⬜', 'not started'] };
 // Only these collapse into a run; an approved brief is being worked on and keeps its own row.
 const RUNS = ['live', 'built', 'none'];
 

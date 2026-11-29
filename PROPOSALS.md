@@ -853,3 +853,39 @@ each) the Opus reviewer's plan reached 10, with the sentence 8, the Fable lead's
 with the sentence 13: no difference worth a sentence.
 
 To undo: say "report a brief only after its review".
+
+## Audited against Anthropic's guidance for Fable 5.2: fewer agent runs per change (0.27.0)
+
+The owner, 2026-11-29: "before Fable and after Fable released, AI coding practice changed",
+and "why you don't double check with AI-first coding, prototyping, testing best practice in
+2026?" Anthropic's guidance for Fable 5.2 (prompting guide of about 2026-11-10, and the
+migration notes shipped with Claude Code) says cautious instructions "build up wherever
+context carries over ... and the model follows them closely", that "where prompts invite
+delegation it delegates readily" and subagents "can be a large part of a session's cost",
+that "reminders to test or check are usually unnecessary", and that "skills developed for
+prior models are often too prescriptive". An Opus agent read every guide file against
+that guidance; these sentences were rewritten, none added:
+
+- Tokens were "the only limit ... more agents, more research ... needs no yes and no
+  announcement". Still no yes is needed, but the limit named is the owner's wait: an agent
+  is started when it works beside others or reads more than the lead could read faster.
+- Scouts before every decision, now before a choice new to the product, from this year's
+  sources. Settling an approach was scouts, a trial maker and a reviewer breaking the trial
+  for "anything new to the product's structure"; now a scout and a small trial only when
+  the way is not obvious.
+- A bug fix was reviewed, and reviewed again after a rework; now only when it touches
+  money, personal data, security or the structure. A brief's second look the same.
+- A change is the lead's own when that is quicker than briefing a maker (was: a few lines
+  in one file).
+- Every "Done when" line got a test; now rules about money, permissions, stored data and
+  failure do, and the review's walk shows the rest. The reviewer walks at the narrowest
+  and the widest width, not at every width. The Opus reader over several build notes is
+  gone.
+
+Dry run (old guide against new, two runs each): for "show the settings the backtest ran
+with as four quiet lines" the old guide wrote a brief and started two scouts and a maker;
+the new one makes it by hand and runs one test file. Left for the owner: go.md tells the
+lead it owns "the health of the code"; the guidance says such a line makes the model
+restructure and add tests nobody asked for (about 1.7 times the output), and leaving it
+out makes it add to what is there. To undo any line: name it, for example "review every
+bug fix" or "a test for every Done-when line".

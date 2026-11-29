@@ -25,13 +25,11 @@ examples. Use these headings:
   will be deleted, and name what this brief builds on, with the brief that builds it when
   it is not built yet.
 - **Done when.** What a user can do or see, and each rule or number from
-  Behind them that this brief makes true. Each gets a test that can be run again. The test
-  meets the rule the way a user or caller does: a refusal or a failure on the screen that
+  Behind them that this brief makes true. A rule about money, permissions, stored data or
+  failure gets a test that can be run again, and the test meets the rule the way a user
+  or caller does: a refusal or a failure on the screen that
   shows it, a number read back from the running system, never only the layer that enforces
   it or the setting meant to set it. A confirmed exchange or case becomes its test
-  directly. Only what cannot be automated is left to a walk by hand, and the note says
-  which.
+  directly. The rest is shown by the review's walk.
 
-When several briefs are noted together, one general-purpose agent on Opus reads all their
-notes against `sidekik/model.md`, `sidekik/briefs.md` and the project's `CLAUDE.md` before
-any is marked, and you fix what it finds. Then run `state.js mark <NN> noted`.
+Then run `state.js mark <NN> noted`.

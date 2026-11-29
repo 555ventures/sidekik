@@ -1,0 +1,24 @@
+# Fixture stale-prototyped
+
+- 30 brief-30: Placeholder brief 30.
+- 31 brief-31: Placeholder brief 31.
+- 32 brief-32: Placeholder brief 32.
+- 19 brief-19: Placeholder brief 19.
+- 33 brief-33: Placeholder brief 33.
+- 34 brief-34: Placeholder brief 34.
+- 09 brief-09: Placeholder brief 09.
+- 23 brief-23: Placeholder brief 23.
+- 02 brief-02: Placeholder brief 02.
+- 35 brief-35: Placeholder brief 35.
+- 36 brief-36: Placeholder brief 36.
+- 21 brief-21: Placeholder brief 21.
+- 24 brief-24: Placeholder brief 24.
+- 27 brief-27: Placeholder brief 27.
+- 28 brief-28: Placeholder brief 28.
+- 29 brief-29: Placeholder brief 29.
+- 04 brief-04: Placeholder brief 04.
+- 06 brief-06: Placeholder brief 06.
+- 07 brief-07: Placeholder brief 07.
+- 16 brief-16: Placeholder brief 16.
+- 12 brief-12: Placeholder brief 12.
+- 08 brief-08: Placeholder brief 08.

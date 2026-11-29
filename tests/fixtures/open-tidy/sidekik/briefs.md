@@ -1,0 +1,35 @@
+# Fixture open-tidy
+
+- 01 brief-01: Placeholder brief 01.
+- 02 brief-02: Placeholder brief 02.
+- 03 brief-03: Placeholder brief 03.
+- 04 brief-04: Placeholder brief 04.
+- 05 brief-05: Placeholder brief 05.
+- 06 brief-06: Placeholder brief 06.
+- 07 brief-07: Placeholder brief 07.
+- 08 brief-08: Placeholder brief 08.
+- 09 brief-09: Placeholder brief 09.
+- 10 brief-10: Placeholder brief 10.
+- 11 brief-11: Placeholder brief 11.
+- 12 brief-12: Placeholder brief 12.
+- 13 brief-13: Placeholder brief 13.
+- 14 brief-14: Placeholder brief 14.
+- 15 brief-15: Placeholder brief 15.
+- 16 brief-16: Placeholder brief 16.
+- 17 brief-17: Placeholder brief 17.
+- 18 brief-18: Placeholder brief 18.
+- 19 brief-19: Placeholder brief 19.
+- 20 brief-20: Placeholder brief 20.
+- 21 brief-21: Placeholder brief 21.
+- 22 brief-22: Placeholder brief 22.
+- 23 brief-23: Placeholder brief 23.
+- 24 brief-24: Placeholder brief 24.
+- 25 brief-25: Placeholder brief 25.
+- 26 brief-26: Placeholder brief 26.
+- 27 brief-27: Placeholder brief 27.
+- 28 brief-28: Placeholder brief 28.
+- 29 brief-29: Placeholder brief 29.
+- 30 brief-30: Placeholder brief 30.
+- 31 brief-31: Placeholder brief 31.
+- 32 brief-32: Placeholder brief 32.
+- 33 brief-33: Placeholder brief 33.

@@ -1,0 +1,138 @@
+{
+  "check": null,
+  "depsCommand": null,
+  "deps": null,
+  "stack": false,
+  "briefed": true,
+  "kitHash": null,
+  "decisionsHash": "5780e1fea3310e6a7252ad2c1a05860aefe8b6acf43544ca080d7422c44586b6",
+  "approved": {},
+  "approvals": {},
+  "bases": {},
+  "sizes": {},
+  "tidied": 0,
+  "tidyBase": null,
+  "shipped": [],
+  "history": [
+    {
+      "brief": null,
+      "mark": "briefed",
+      "at": "2026-11-13T16:15:49.955Z",
+      "decisions": 41
+    },
+    {
+      "brief": "01",
+      "mark": "prototyped",
+      "at": "2026-11-15T03:59:45.502Z",
+      "decisions": 115
+    },
+    {
+      "brief": "02",
+      "mark": "prototyped",
+      "at": "2026-11-15T03:59:45.584Z",
+      "decisions": 115
+    },
+    {
+      "brief": "09",
+      "mark": "prototyped",
+      "at": "2026-11-15T03:59:45.667Z",
+      "decisions": 115
+    },
+    {
+      "brief": "10",
+      "mark": "prototyped",
+      "at": "2026-11-15T03:59:45.747Z",
+      "decisions": 115
+    },
+    {
+      "brief": "18",
+      "mark": "prototyped",
+      "at": "2026-11-15T03:59:45.828Z",
+      "decisions": 115
+    },
+    {
+      "brief": "21",
+      "mark": "prototyped",
+      "at": "2026-11-15T03:59:45.917Z",
+      "decisions": 115
+    },
+    {
+      "brief": "03",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:01.659Z",
+      "decisions": 128
+    },
+    {
+      "brief": "04",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:01.738Z",
+      "decisions": 128
+    },
+    {
+      "brief": "05",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:01.818Z",
+      "decisions": 128
+    },
+    {
+      "brief": "06",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:01.897Z",
+      "decisions": 128
+    },
+    {
+      "brief": "07",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:01.974Z",
+      "decisions": 128
+    },
+    {
+      "brief": "08",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:02.050Z",
+      "decisions": 128
+    },
+    {
+      "brief": "13",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:02.134Z",
+      "decisions": 128
+    },
+    {
+      "brief": "20",
+      "mark": "prototyped",
+      "at": "2026-11-15T04:53:02.214Z",
+      "decisions": 128
+    },
+    {
+      "brief": "19",
+      "mark": "prototyped",
+      "at": "2026-11-15T08:40:17.962Z",
+      "decisions": 178
+    },
+    {
+      "brief": "22",
+      "mark": "prototyped",
+      "at": "2026-11-15T08:40:18.055Z",
+      "decisions": 178
+    }
+  ],
+  "briefs": {
+    "10": "prototyped",
+    "13": "prototyped",
+    "18": "prototyped",
+    "19": "prototyped",
+    "20": "prototyped",
+    "21": "prototyped",
+    "22": "prototyped",
+    "01": "prototyped",
+    "02": "prototyped",
+    "09": "prototyped",
+    "03": "prototyped",
+    "04": "prototyped",
+    "05": "prototyped",
+    "06": "prototyped",
+    "07": "prototyped",
+    "08": "prototyped"
+  }
+}

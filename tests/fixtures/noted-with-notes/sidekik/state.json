@@ -1,0 +1,856 @@
+{
+  "check": "true",
+  "stack": true,
+  "briefed": true,
+  "bases": {
+    "10": "4f2ad8f6f2eb4b5d6371fcaffa4b45c386731e4c",
+    "11": "28550160ada7ee9edece20a2c0ee61744a1255be",
+    "12": "fda3775e325401b93c87a6503b59f590438a4e54",
+    "13": "696acdd664191d0e390f9503a2528bead6c7e137",
+    "14": "7249d18eb9b7cd3628d992ff13bdd83d9683e9ee",
+    "15": "3d9b67c0000103d742c8abe491cef66a9d6d815a",
+    "16": "f5cb1c0b9aa6f0514456ccb2b31938dae2c62add",
+    "17": "018dbc385cdbf7afc6450e614fa103b18f9e29de",
+    "18": "3a3eccd795f24e398b6d9d2ca0d3aee20ee07db4",
+    "01": "f76287e302e7f2548bd73d243a5b3cc7674c3370",
+    "02": "01a84727358aa97c15d35841caf1af7f8f2b2008",
+    "03": "19347aa281997305b98d139538f2fd238ea4c1d4",
+    "04": "ccf5f4de4214ae3c7bb8e1c18664fcbb5f920c10",
+    "05": "3323f8a3985857bf76df1b28f115cdf70caf2f71",
+    "06": "74f1916b7768816d0c08b5a2d959bc3395777236",
+    "07": "4563c869b7760f6666ed01d7a80177fd9011318c",
+    "08": "a361a14446daac92938d5e4ddad6986b01d7a58e",
+    "09": "acdb73060b2d76dba1a25b0db5a9bb73bfbe540e"
+  },
+  "sizes": {
+    "10": {
+      "code": 3479,
+      "tests": 1783,
+      "removed": 259,
+      "testsRemoved": 61
+    },
+    "15": {
+      "code": 2098,
+      "tests": 934,
+      "removed": 5,
+      "testsRemoved": 0
+    },
+    "18": {
+      "code": 5360,
+      "tests": 4074,
+      "removed": 855,
+      "testsRemoved": 191
+    },
+    "01": {
+      "code": 10750,
+      "tests": 4994,
+      "removed": 376,
+      "testsRemoved": 183
+    },
+    "02": {
+      "code": 4984,
+      "tests": 5096,
+      "removed": 1177,
+      "testsRemoved": 343
+    },
+    "04": {
+      "code": 10884,
+      "tests": 6102,
+      "removed": 683,
+      "testsRemoved": 250
+    },
+    "03": {
+      "code": 5553,
+      "tests": 4331,
+      "removed": 679,
+      "testsRemoved": 198
+    },
+    "05": {
+      "code": 3447,
+      "tests": 2254,
+      "removed": 1206,
+      "testsRemoved": 342
+    },
+    "09": {
+      "code": 6036,
+      "tests": 4939,
+      "removed": 1100,
+      "testsRemoved": 531
+    },
+    "06": {
+      "code": 19146,
+      "tests": 10609,
+      "removed": 1068,
+      "testsRemoved": 250
+    }
+  },
+  "tidied": 0,
+  "tidyBase": null,
+  "shipped": [],
+  "history": [
+    {
+      "brief": null,
+      "mark": "briefed",
+      "at": "2026-11-11T07:03:23.235Z"
+    },
+    {
+      "brief": "01",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.519Z"
+    },
+    {
+      "brief": "02",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.598Z"
+    },
+    {
+      "brief": "03",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.687Z"
+    },
+    {
+      "brief": "04",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.768Z"
+    },
+    {
+      "brief": "05",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.849Z"
+    },
+    {
+      "brief": "06",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.924Z"
+    },
+    {
+      "brief": "07",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:36.999Z"
+    },
+    {
+      "brief": "08",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:37.095Z"
+    },
+    {
+      "brief": "09",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:37.172Z"
+    },
+    {
+      "brief": "10",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:37.249Z"
+    },
+    {
+      "brief": "11",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:37.324Z"
+    },
+    {
+      "brief": "12",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:37.411Z"
+    },
+    {
+      "brief": "13",
+      "mark": "prototyped",
+      "at": "2026-11-12T04:20:37.497Z"
+    },
+    {
+      "brief": null,
+      "mark": "briefed",
+      "at": "2026-11-12T04:56:39.340Z"
+    },
+    {
+      "brief": "14",
+      "mark": "prototyped",
+      "at": "2026-11-12T08:16:00.418Z"
+    },
+    {
+      "brief": "15",
+      "mark": "prototyped",
+      "at": "2026-11-12T17:40:37.831Z",
+      "decisions": 128
+    },
+    {
+      "brief": "16",
+      "mark": "prototyped",
+      "at": "2026-11-12T17:40:37.889Z",
+      "decisions": 128
+    },
+    {
+      "brief": "17",
+      "mark": "prototyped",
+      "at": "2026-11-12T17:40:37.946Z",
+      "decisions": 128
+    },
+    {
+      "brief": "18",
+      "mark": "prototyped",
+      "at": "2026-11-12T17:40:38.004Z",
+      "decisions": 128
+    },
+    {
+      "brief": "01",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:03.931Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "02",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:03.976Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "03",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.022Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "04",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.067Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "05",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.112Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "06",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.158Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "07",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.205Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "08",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.252Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "09",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.297Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "10",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.345Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "11",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.391Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "12",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.438Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "13",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.483Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "14",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.529Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "15",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.575Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "16",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.622Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "17",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.667Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "18",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:00:04.711Z",
+      "decisions": 134,
+      "refused": true
+    },
+    {
+      "brief": "01",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.379Z",
+      "decisions": 146
+    },
+    {
+      "brief": "02",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.429Z",
+      "decisions": 146
+    },
+    {
+      "brief": "03",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.477Z",
+      "decisions": 146
+    },
+    {
+      "brief": "04",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.526Z",
+      "decisions": 146
+    },
+    {
+      "brief": "05",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.575Z",
+      "decisions": 146
+    },
+    {
+      "brief": "06",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.623Z",
+      "decisions": 146
+    },
+    {
+      "brief": "07",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.670Z",
+      "decisions": 146
+    },
+    {
+      "brief": "08",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.718Z",
+      "decisions": 146
+    },
+    {
+      "brief": "09",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.764Z",
+      "decisions": 146
+    },
+    {
+      "brief": "10",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.810Z",
+      "decisions": 146
+    },
+    {
+      "brief": "11",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.858Z",
+      "decisions": 146
+    },
+    {
+      "brief": "12",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.907Z",
+      "decisions": 146
+    },
+    {
+      "brief": "13",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:28.954Z",
+      "decisions": 146
+    },
+    {
+      "brief": "14",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:29.002Z",
+      "decisions": 146
+    },
+    {
+      "brief": "15",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:29.050Z",
+      "decisions": 146
+    },
+    {
+      "brief": "16",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:29.098Z",
+      "decisions": 146
+    },
+    {
+      "brief": "17",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:29.145Z",
+      "decisions": 146
+    },
+    {
+      "brief": "18",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:29.194Z",
+      "decisions": 146,
+      "refused": true
+    },
+    {
+      "brief": "18",
+      "mark": "confirmed",
+      "at": "2026-11-13T03:16:39.001Z",
+      "decisions": 147
+    },
+    {
+      "brief": null,
+      "mark": "stack",
+      "at": "2026-11-13T11:19:15.561Z",
+      "decisions": 206,
+      "refused": true
+    },
+    {
+      "brief": null,
+      "mark": "stack",
+      "at": "2026-11-13T11:19:41.478Z",
+      "decisions": 206
+    },
+    {
+      "brief": "10",
+      "mark": "noted",
+      "at": "2026-11-14T05:59:45.137Z",
+      "decisions": 206
+    },
+    {
+      "brief": "01",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:28.756Z",
+      "decisions": 206
+    },
+    {
+      "brief": "02",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:28.821Z",
+      "decisions": 206
+    },
+    {
+      "brief": "03",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:28.883Z",
+      "decisions": 206
+    },
+    {
+      "brief": "04",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:28.944Z",
+      "decisions": 206
+    },
+    {
+      "brief": "05",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.008Z",
+      "decisions": 206
+    },
+    {
+      "brief": "06",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.078Z",
+      "decisions": 206
+    },
+    {
+      "brief": "07",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.143Z",
+      "decisions": 206
+    },
+    {
+      "brief": "08",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.208Z",
+      "decisions": 206
+    },
+    {
+      "brief": "09",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.268Z",
+      "decisions": 206
+    },
+    {
+      "brief": "11",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.329Z",
+      "decisions": 206
+    },
+    {
+      "brief": "12",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.387Z",
+      "decisions": 206
+    },
+    {
+      "brief": "13",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.450Z",
+      "decisions": 206
+    },
+    {
+      "brief": "14",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.508Z",
+      "decisions": 206
+    },
+    {
+      "brief": "15",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.571Z",
+      "decisions": 206
+    },
+    {
+      "brief": "16",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.634Z",
+      "decisions": 206
+    },
+    {
+      "brief": "17",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.693Z",
+      "decisions": 206
+    },
+    {
+      "brief": "18",
+      "mark": "noted",
+      "at": "2026-11-14T06:00:29.751Z",
+      "decisions": 206
+    },
+    {
+      "brief": "10",
+      "mark": "built",
+      "at": "2026-11-14T06:49:17.960Z",
+      "decisions": 207
+    },
+    {
+      "brief": "01",
+      "mark": "built",
+      "at": "2026-11-14T09:44:50.104Z",
+      "decisions": 209
+    },
+    {
+      "brief": "10",
+      "mark": "reviewed",
+      "at": "2026-11-14T11:14:41.959Z",
+      "decisions": 209
+    },
+    {
+      "brief": "01",
+      "mark": "reviewed",
+      "at": "2026-11-14T13:02:54.258Z",
+      "decisions": 209
+    },
+    {
+      "brief": "10",
+      "mark": "done",
+      "at": "2026-11-14T13:03:48.429Z",
+      "decisions": 209
+    },
+    {
+      "brief": "02",
+      "mark": "built",
+      "at": "2026-11-14T14:04:05.526Z",
+      "decisions": 209
+    },
+    {
+      "brief": "15",
+      "mark": "built",
+      "at": "2026-11-14T14:08:57.543Z",
+      "decisions": 209
+    },
+    {
+      "brief": "02",
+      "mark": "reviewed",
+      "at": "2026-11-14T15:09:46.359Z",
+      "decisions": 209
+    },
+    {
+      "brief": "15",
+      "mark": "reviewed",
+      "at": "2026-11-14T17:38:02.665Z",
+      "decisions": 214
+    },
+    {
+      "brief": "04",
+      "mark": "built",
+      "at": "2026-11-14T22:07:23.756Z",
+      "decisions": 214
+    },
+    {
+      "brief": "04",
+      "mark": "reviewed",
+      "at": "2026-11-15T00:52:15.768Z",
+      "decisions": 214
+    },
+    {
+      "brief": "04",
+      "mark": "done",
+      "at": "2026-11-15T00:52:35.866Z",
+      "decisions": 214
+    },
+    {
+      "brief": "03",
+      "mark": "built",
+      "at": "2026-11-15T01:02:09.770Z",
+      "decisions": 214
+    },
+    {
+      "brief": "03",
+      "mark": "reviewed",
+      "at": "2026-11-15T03:15:11.729Z",
+      "decisions": 214,
+      "refused": true
+    },
+    {
+      "brief": "03",
+      "mark": "reviewed",
+      "at": "2026-11-15T03:17:59.230Z",
+      "decisions": 214,
+      "refused": true
+    },
+    {
+      "brief": "03",
+      "mark": "reviewed",
+      "at": "2026-11-15T03:22:25.544Z",
+      "decisions": 214
+    },
+    {
+      "brief": "01",
+      "mark": "done",
+      "at": "2026-11-15T04:51:19.817Z",
+      "decisions": 216
+    },
+    {
+      "brief": "02",
+      "mark": "done",
+      "at": "2026-11-15T04:51:19.874Z",
+      "decisions": 216
+    },
+    {
+      "brief": "05",
+      "mark": "built",
+      "at": "2026-11-15T06:33:21.030Z",
+      "decisions": 216
+    },
+    {
+      "brief": "03",
+      "mark": "done",
+      "at": "2026-11-15T07:26:10.385Z",
+      "decisions": 218
+    },
+    {
+      "brief": "15",
+      "mark": "done",
+      "at": "2026-11-15T07:49:02.327Z",
+      "decisions": 219
+    },
+    {
+      "brief": "05",
+      "mark": "reviewed",
+      "at": "2026-11-15T08:24:59.549Z",
+      "decisions": 219
+    },
+    {
+      "brief": "05",
+      "mark": "done",
+      "at": "2026-11-15T08:45:14.162Z",
+      "decisions": 219
+    },
+    {
+      "brief": "18",
+      "mark": "built",
+      "at": "2026-11-15T13:17:48.920Z",
+      "decisions": 219
+    },
+    {
+      "brief": "18",
+      "mark": "reviewed",
+      "at": "2026-11-16T12:25:11.032Z",
+      "decisions": 219
+    },
+    {
+      "brief": "18",
+      "mark": "done",
+      "at": "2026-11-16T12:26:19.638Z",
+      "decisions": 219
+    },
+    {
+      "brief": "09",
+      "mark": "built",
+      "at": "2026-11-16T21:23:03.321Z",
+      "decisions": 221
+    },
+    {
+      "brief": "09",
+      "mark": "reviewed",
+      "at": "2026-11-16T22:42:42.065Z",
+      "decisions": 221
+    },
+    {
+      "brief": "09",
+      "mark": "done",
+      "at": "2026-11-16T22:43:14.067Z",
+      "decisions": 221
+    },
+    {
+      "brief": "06",
+      "mark": "built",
+      "at": "2026-11-20T08:20:05.490Z"
+    },
+    {
+      "brief": "06",
+      "mark": "reviewed",
+      "at": "2026-11-26T18:26:08.390Z"
+    },
+    {
+      "brief": "06",
+      "mark": "done",
+      "at": "2026-11-27T02:00:25.043Z"
+    }
+  ],
+  "briefs": {
+    "10": "done",
+    "11": "noted",
+    "12": "noted",
+    "13": "noted",
+    "14": "noted",
+    "15": "done",
+    "16": "noted",
+    "17": "noted",
+    "18": "done",
+    "01": "done",
+    "02": "done",
+    "03": "done",
+    "04": "done",
+    "05": "done",
+    "06": "done",
+    "07": "noted",
+    "08": "noted",
+    "09": "done"
+  },
+  "depsCommand": "true",
+  "deps": [
+    "dep-1",
+    "dep-2",
+    "dep-3",
+    "dep-4",
+    "dep-5",
+    "dep-6"
+  ],
+  "kitHash": "396fc0a9e7d1caec7bb0fbbf663d95921e36ef649bebe8504d4ada612ee419f6",
+  "decisionsHash": "cd25e70560a9ee59c5dc58bf5c6b4c8bde246c4b9a1d4c887d4c278082e21dff",
+  "approved": {
+    "10": "1607fbee8181c66b58ea74385ed0ebba1f269f76cccdd9f6873c36ed9694ff6c",
+    "11": "84ba52865e91e1b29400c12ac522c7d5660e3286f67a5671328d41c53f4dab43",
+    "12": "cbd70595800eba0a9ba41ea5c09aa958d7914f3cfca0daba93ee0baa802b0294",
+    "13": "b72958739a903ce6f02a20e29f9d5ebd9b69d9f21659ea1ca8b9afa1c4670617",
+    "14": "456887cc54370d4b6e174feee10179cafe2c0e330e386cb7498449c01e0118bf",
+    "15": "26203b17aca944af207246e23215057606cd52bcdd6b343458e65275dd20b145",
+    "16": "330083af12ce40d71a17d2da71ca9808d08f0780e1f88a71f796b56bbfda05cc",
+    "17": "b24a6bdd6bf3229d2d383433ea34abbe16ee01c548fd6aac40afbd81058db473",
+    "18": "291dbef2ba6e47e754fd3c88cc6d8d9bfeaff5b52b8f426d1d773611560a7080",
+    "01": "29ae6eaff71c3344355b05adfc131c3230fed3c258a5c3861f2660e0b877414f",
+    "02": "50cb62866fe0cf74ad8ada591d7c1d48500ffdd40d04741bd512157a7e39d294",
+    "03": "34837515b45ee055a2b4b422ca99ecc8c3e1486a78f5ac7b1da1e6d23173ff15",
+    "04": "ee272abcc4272fa8123693c373ca23328280a5b8e04c461daaead333e4749128",
+    "05": "b9359de3fb67e06c2f256556b99da5981014c30ab086e0949a37af6ef4f179ea",
+    "06": "a49056135eb339d7bc6e720eb737f2d526eae8c89145c1f6edf791c165c79d32",
+    "07": "ece2b5546cec0b7a0db83844754fecd02b3f368172be71d55014b850781299c8",
+    "08": "fd05ed9f3a266bff927879d6c6ca8e194da6c264d626566eace3f34eccaf283f",
+    "09": "9a69b3a2fe4f9f1222a83a88a07b742d2bedac207cb7b18c9f7e8620836e392a"
+  },
+  "approvals": {
+    "10": {
+      "count": 185
+    },
+    "11": {
+      "count": 146
+    },
+    "12": {
+      "count": 146
+    },
+    "13": {
+      "count": 206
+    },
+    "14": {
+      "count": 206
+    },
+    "15": {
+      "count": 219
+    },
+    "16": {
+      "count": 146
+    },
+    "17": {
+      "count": 185
+    },
+    "18": {
+      "count": 216
+    },
+    "01": {
+      "count": 216
+    },
+    "02": {
+      "count": 206
+    },
+    "03": {
+      "count": 206
+    },
+    "04": {
+      "count": 206
+    },
+    "05": {
+      "count": 146
+    },
+    "06": {
+      "count": 206
+    },
+    "07": {
+      "count": 185
+    },
+    "08": {
+      "count": 206
+    },
+    "09": {
+      "count": 146
+    }
+  }
+}

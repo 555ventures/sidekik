@@ -8,7 +8,8 @@ const { checkPrototype, screensFor } = require('./proto-check');
 
 const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude-plugin', 'plugin.json'), 'utf8')).version;
 
-const MARKS = ['prototyped', 'confirmed', 'noted', 'built', 'reviewed', 'done'];
+const OLD_MARKS = ['prototyped', 'confirmed', 'noted', 'built', 'reviewed', 'done'];
+const MARKS = ['approved', 'built', 'live'];
 const STAGES = ['prototype', 'look', 'note', 'build', 'review', 'close'];
 // An older state file may lack the later fields, each counted as its empty value, or carry fields
 // nothing reads any more, which are kept as they are.
@@ -54,8 +55,20 @@ function readBriefs(root) {
     .sort((a, b) => a.nn.localeCompare(b.nn));
 }
 
+// What the old keys say, in the new marks; the old keys are only ever read.
+const OLD_AS_NEW = { confirmed: 'approved', noted: 'approved', built: 'built', reviewed: 'built', done: 'built' };
+
+// One entry per brief line, with its mark from the new `marks` key or else read from the old keys.
+function view(root, stored) {
+  const { marks = {}, briefs = {}, shipped = [] } = stored ?? {};
+  return readBriefs(root).map((b) => {
+    const old = briefs[b.nn] === 'done' && shipped.includes(b.nn) ? 'live' : OLD_AS_NEW[briefs[b.nn]];
+    return { ...b, mark: marks[b.nn] ?? old ?? null };
+  });
+}
+
 // -1 for a brief with no mark, so rank + 1 indexes STAGES.
-const rank = (state, brief) => MARKS.indexOf(state.briefs[brief.nn]);
+const rank = (state, brief) => OLD_MARKS.indexOf(state.briefs[brief.nn]);
 const doneBriefs = (root, state) => readBriefs(root).filter((b) => state.briefs[b.nn] === 'done').map((b) => b.nn);
 
 const SEMICOLON = 'The check command cannot contain ";". Join the steps with && so that a failing step fails the whole check.';
@@ -121,8 +134,8 @@ const REQUIRES = {
 function markBrief(root, state, nn, mark) {
   const brief = readBriefs(root).find((b) => b.nn === nn);
   if (!brief) return `There is no brief ${nn} in the briefs file.`;
-  if (!MARKS.includes(mark)) return `"${mark}" is not a mark; the marks are ${MARKS.join(', ')}.`;
-  const expected = MARKS[rank(state, brief) + 1];
+  if (!OLD_MARKS.includes(mark)) return `"${mark}" is not a mark; the marks are ${OLD_MARKS.join(', ')}.`;
+  const expected = OLD_MARKS[rank(state, brief) + 1];
   if (mark !== expected) {
     return expected ? `Brief ${nn} can only be marked ${expected} next, not ${mark}.` : `Brief ${nn} is already done.`;
   }
@@ -202,7 +215,7 @@ function nextStep(root, state) {
   }
   const done = doneBriefs(root, state).length;
   // A tidy comes between briefs, never over a half-built one.
-  const midBuild = briefs.some((b) => rank(state, b) >= MARKS.indexOf('noted') && state.briefs[b.nn] !== 'done');
+  const midBuild = briefs.some((b) => rank(state, b) >= OLD_MARKS.indexOf('noted') && state.briefs[b.nn] !== 'done');
   if ((done - state.tidied >= 5 && !midBuild) || state.tidyBase) return { stage: 'tidy', also: [] };
   // The brief furthest along goes first, so approved work reaches live before new work is prototyped; ties by number.
   const open = briefs.filter((b) => state.briefs[b.nn] !== 'done');
@@ -276,4 +289,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { MARKS, fresh, readBriefs, rank, nextStep };
+module.exports = { MARKS, OLD_MARKS, view, fresh, readBriefs, rank, nextStep };

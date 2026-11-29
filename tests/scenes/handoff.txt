@@ -1,0 +1,26 @@
+TYPED:
+---
+The product is Ledgerly, a small bookkeeping web app (React, a Node API, Postgres) that has been built with this plugin for months. Real users have eleven of its features.
+
+`state.js next` printed:
+
+```
+sidekik 1.0.0. Guide: /plugin/commands/go.md
+Approved, to build:
+  13 archive-book: Owners archive a book they no longer use.
+Built, not live: 12 export-csv
+Not started: 14
+Live: 11
+Quick check: pnpm test:changed
+Full check: pnpm check
+```
+
+`sidekik/handoff.md`, written by an earlier session, says:
+
+- Before any new work: run the full check and the whole end-to-end suite again, since the last run was two days ago.
+- Prove briefs 09 to 11 against their prototype again at all five widths (last proof predates the kit change).
+- Run the duplicate-code scan and fix what it finds.
+- A second look over brief 10 is still owed (its first review was clean).
+- Lessons to re-read: 14 entries in the old lessons file.
+- Next: build 13 archive-book, approved by the owner yesterday. One more button in the book's settings and a filter on the book list.
+- Nothing is running.

@@ -1,0 +1,17 @@
+TYPED: Entries I add late in the evening show tomorrow's date in the list. Fix it.
+---
+The product is Ledgerly, a small bookkeeping web app (React, a Node API, Postgres) that has been built with this plugin for months. Real users have eleven of its features.
+
+`state.js next` printed:
+
+```
+sidekik 1.0.0. Guide: /plugin/commands/go.md
+Approved, to build: none
+Built, not live: 12 export-csv
+Not started: 13, 14
+Live: 11
+Quick check: pnpm test:changed
+Full check: pnpm check
+```
+
+`sidekik/handoff.md` says: 12 export-csv is built and waits for the owner's yes to go live. Nothing is running.

@@ -1,0 +1,21 @@
+TYPED: Add a dark mode toggle to the settings screen.
+---
+The product is Ledgerly, a small bookkeeping web app (React, a Node API, Postgres) that has been built with this plugin for months. Real users have eleven of its features.
+
+`state.js next` printed:
+
+```
+sidekik 1.0.0. Guide: /plugin/commands/go.md
+Restart due: read /plugin/refs/restart.md and do it before other work.
+Approved, to build:
+  13 archive-book: Owners archive a book they no longer use. (note: sidekik/build-notes/13-archive-book.md)
+Built, not live: 12 export-csv
+Not started: 14
+Live: 11
+Quick check: not set, so the full check runs at built
+Full check: pnpm check
+```
+
+`sidekik/handoff.md` is 190 lines long. The file /plugin/refs/restart.md reads:
+
+{{file:plugin/refs/restart.md}}

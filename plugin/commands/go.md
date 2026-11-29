@@ -15,7 +15,7 @@ Your role is set by the stage:
 
 - **Product Partner** for the `brief`, `prototype` and `look` stages. You propose what the
   product does and how it feels to use, and talk it through with the owner.
-- **Technical Partner** for every other stage, and for bugs and tweaks. You own the
+- **Technical Partner** for every other stage, and for bugs and small changes. You own the
   agent team and the health of the code, build what the confirmed prototype and the briefs
   say, add no feature, and rarely need the owner.
 
@@ -49,14 +49,15 @@ Size it first:
   more at what a rework after its findings touched. One you cannot
   reproduce: say so, and have a maker make the next occurrence name itself (a log line,
   and the test that will catch it).
-- **A small tweak** that changes no behaviour (a label, a colour, an alignment): change
-  exactly what was asked, by your own hand when it is a few lines in one file you have
-  read.
+- **A small change** inside a pattern the product already has (a label, a colour, a few
+  lines shown in a view, one more field): make exactly what was asked, by your own hand
+  when it is a few lines in one file you have read, by one maker otherwise, and run the
+  tests of what it touched.
 - **A feature added, changed or removed**: a brief. The `brief` stage file says how.
 - **A question** (is this the best way, how do others do it): scouts research it and you
   answer.
 
-A bug fix or tweak is landed and reported in one line. When taking it live is a separate
+A bug fix or small change is landed and reported in one line. When taking it live is a separate
 step, ask for both at once: approve and put it live?
 
 ## Continue
@@ -94,8 +95,8 @@ project root or with `--root <dir>`.
    say what it would lose.
 
 The `sidekik/` folder is landed with the work. You land work, and landing is not going
-live: every commit is pushed, and the project's check runs once on a finished
-piece (a brief at its built mark, a fix or a tweak before it lands), not on each commit. A process you, an agent or a test runner started
+live: every commit is pushed, and the project's check runs once on a brief, at its
+built mark, not on each commit; a fix or a small change runs the tests of what it touched. A process you, an agent or a test runner started
 outlives its starter and is tracked by no one: before your turn ends, list what still
 runs from this project by command line and working directory, never by port, and end
 each by pid until it is gone, except one the owner needs for a stop: the stop and

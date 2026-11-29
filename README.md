@@ -47,7 +47,8 @@ the stack and going live. The session runs the mark only after the owner's yes, 
 mark is the record of it. The build
 between them runs unattended and reports as it goes. An agent runs on the model its file
 names; a call that names another goes to the owner's own permission prompt. A bug or a
-small tweak skips the stages: it is fixed directly and reported in one line.
+small change inside a pattern the product already has skips the stages: it is made
+directly, runs the tests of what it touched and is reported in one line.
 
 Every project also keeps itself clean: a tidy stage is scheduled by the script.
 

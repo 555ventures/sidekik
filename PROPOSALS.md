@@ -818,3 +818,17 @@ clean. To undo: say "keep reviewing until clean".
 
 To undo: restore the close's lesson paragraph and go.md's "a commit that changes the
 product passes the project's check first" from 0.24.2.
+
+## A small visible change is not a brief (0.25.2)
+
+praxtrade, 2026-11-29: four quiet lines of text in a result view got a 60-line brief, a
+maker, a scout and the five-minute check, because the guide's sizes were "a small tweak
+that changes no behaviour" or "a feature: a brief". The owner there: "Do you really need
+to do testing this rigorously? I value more faster prototype, faster implemetation, with
+feedback loop I will give you." The tweak size is reworded, not joined by a new one: a
+small change inside a pattern the product already has is made directly (or by one maker),
+runs the tests of what it touched and is reported in one line. The project's whole check
+stays at a brief's built mark and at going live. The rest of that feedback line was
+weighed and left: a check that fails for an outside reason and a rule that every commit
+passes the smoke set are the project's own `CLAUDE.md`, and status messages need no rule.
+To undo: say "every visible change is a brief".

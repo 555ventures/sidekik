@@ -34,7 +34,8 @@ idea → briefs → prototype → look → stack → build note → build → re
 One pattern runs through all of it, for the prototype and for the product alike: the
 approach is settled first, one hand builds the shared foundation, independent pieces are
 built at the same time, a machine checks every piece, and fresh eyes
-check the result once.
+check the result once. A built brief is shown to the owner at once, and they try it
+while the review runs.
 
 A prototype is a set of concrete examples of the product in use, in the form the product
 is judged by: screens to click for a product you look at, exchanges to read for one you

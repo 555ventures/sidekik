@@ -832,3 +832,24 @@ stays at a brief's built mark and at going live. The rest of that feedback line 
 weighed and left: a check that fails for an outside reason and a rule that every commit
 passes the smoke set are the project's own `CLAUDE.md`, and status messages need no rule.
 To undo: say "every visible change is a brief".
+
+## The owner sees a brief when it is built, not after its review (0.26.0)
+
+The owner, 2026-11-29: "Initially sidekik worked fantastic, now nothing progress", and in
+praxtrade "I value more faster prototype, faster implemetation, with feedback loop I will
+give you". A built brief was reported only at the close, after the review, its fixes and
+the second look (about 25 of 55 minutes in the measured builds, days in poolyst). The
+report ("what a user can now do, how to see it running") moves from the close to the
+built mark, and the review runs while the owner tries it. The close tells only what the
+review changed. Nothing is added and no mark changes. Checked against current practice:
+"I like to see a feature working with my own eye before I land it" (Willison, 2026-03);
+an evaluator is "worth the cost when the task sits beyond what the current model does
+reliably solo" (Anthropic, harness design, 2026-03-24), so the review stays but no longer
+stands between the owner and the feature.
+
+Weighed the same day and not added: a sentence telling the reviewer, or the lead, to
+attack chains of events. On six past changes with 18 proven bugs (plans only, one run
+each) the Opus reviewer's plan reached 10, with the sentence 8, the Fable lead's brief 11,
+with the sentence 13: no difference worth a sentence.
+
+To undo: say "report a brief only after its review".

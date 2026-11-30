@@ -43,7 +43,8 @@ Size a change by what it touches, not by how it was asked for.
   run `mark <NN> built`, start one `sidekik:reviewer` in the background, and tell the
   owner in the same turn how to try it. The review runs beside their use and does not
   hold the feature back. Save what it returns as `sidekik/reviews/<NN>.md`, fix each
-  `- [bug]` and change its line to `- [fixed]`.
+  `- [bug]` and change its line to `- [fixed]`, or to `- [owner]` with the question when
+  the fix is theirs to decide.
 - **Risky**: a feature or fix that touches money, personal data, security, or something
   that cannot be undone. The same path, with three additions, because a fault here costs
   the owner more than a slow day does: before the build, write the rules into

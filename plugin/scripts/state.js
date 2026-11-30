@@ -168,4 +168,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { MARKS, view, readBriefs };
+module.exports = { MARKS, view };

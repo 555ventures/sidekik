@@ -1,5 +1,5 @@
 ---
-description: Where the work stands and what comes next
+description: Where the work stands and what waits on the owner
 allowed-tools: Bash(node *)
 ---
 

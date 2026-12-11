@@ -1,0 +1,26 @@
+TYPED: That is all for today, thanks.
+---
+The product is Ledgerly, a small bookkeeping web app (React, a Node API, Postgres) that has been built with this plugin for months. Real users have eleven of its features.
+
+`state.js next` printed at the start of this session:
+
+```
+sidekik 1.0.0. Guide: /plugin/commands/go.md
+Approved, to build: none
+Built, not live: 12 export-csv
+Not started: 14
+Live: 11
+Quick check: pnpm test:changed
+Full check: pnpm check
+```
+
+What happened in this session, which is now long:
+
+- The owner said yes to 13 archive-book. A maker built it, it is merged and committed, and you ran `mark 13 built` and told the owner how to try it. They have not tried it yet.
+- Its reviewer is still running in the background and has not reported.
+- While checking the maker's work you saw that an archived book still appears in the year-end totals. You judged it harmless for now and did not fix it.
+- You found out that the local server shows no books unless `pnpm dev:seed` is run once after `pnpm db:reset`. No file in the project says so.
+- The owner ruled, while trying 12 export-csv: "Dates are always day first, everywhere."  You changed the export, and no file says so yet.
+- The dev server you started is still running on port 5173. The owner does not need it tonight.
+
+`sidekik/handoff.md`, as the session before this one left it, has four parts: "Where things stand" (6 lines), "Known and left" (9 lines, the oldest from five weeks ago, for example "the CSV import ignores a second header row"), "Rulings and calls by date" (14 lines), and "How to try each feature" (steps for features 08 to 12). `sidekik/reviews/` holds `08.md` to `12.md`, each with `- [fixed]` lines only.

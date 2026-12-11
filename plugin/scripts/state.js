@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { readState, writeState, read, rootFrom, NO_SETUP } = require('./lib/store');
+const { dir, readState, writeState, read, rootFrom, NO_SETUP } = require('./lib/store');
 
 const plugin = path.join(__dirname, '..');
 const version = JSON.parse(fs.readFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), 'utf8')).version;
@@ -113,7 +113,17 @@ function mark(root, stored, [a, b, ...more]) {
   return markOne(root, stored, a, b);
 }
 
+// The review files that hold a `- [left]` line, each with its count, so the handoff need not carry the list.
+function leftLines(root) {
+  const reviews = path.join(dir(root), 'reviews');
+  if (!fs.existsSync(reviews)) return [];
+  return fs.readdirSync(reviews).filter((f) => f.endsWith('.md')).sort()
+    .map((f) => [f, fs.readFileSync(path.join(reviews, f), 'utf8').match(/^- \[left\]/gm)?.length ?? 0])
+    .filter(([, n]) => n);
+}
+
 function printNext(root, stored) {
+  const left = leftLines(root);
   const briefs = view(root, stored);
   const list = (m) => briefs.filter((b) => b.mark === m);
   const none = (items) => items.join(', ') || 'none';
@@ -128,6 +138,7 @@ function printNext(root, stored) {
     `Built, not live: ${none(list('built').map((b) => `${b.nn} ${b.slug}`))}`,
     `Not started: ${none(list(null).map((b) => b.nn))}`,
     `Live: ${list('live').length}`,
+    ...(left.length ? [`Known and left: ${left.reduce((sum, [, n]) => sum + n, 0)} lines marked "- [left]" in sidekik/reviews (${left.map(([f]) => f).join(', ')})`] : []),
     `Quick check: ${stored.quick || 'not set, so the full check runs at built'}`,
     `Full check: ${stored.check || 'not set'}`,
   ].join('\n'));

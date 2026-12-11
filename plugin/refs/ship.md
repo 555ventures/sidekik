@@ -5,6 +5,7 @@ Going live is the owner's decision, made after they have used the real product.
 1. **Release readiness.** Go through `## Before release` in `sidekik/stack.md`, when
    there is one, and say plainly what is done and what is not. Fix or put to the owner
    any `- [bug]` still open in `sidekik/reviews/`: the `live` mark refuses while one is.
+   Name the `- [left]` lines of what goes live, so that their yes covers them.
 2. **A way to try it without going live**, through the way this project already releases:
    a preview address, a test build on a device, or an install to try. When it cannot be
    tried except on its real address, use the real address with real users kept out.

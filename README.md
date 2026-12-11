@@ -46,9 +46,9 @@ What the scripts read lives in `sidekik/` in the project:
 sidekik/
   state.json     written only by scripts
   briefs.md      - 01 booking-flow: Clients book in under a minute.
-  handoff.md     one screen, replaced whole: where the work stands and what comes next
+  handoff.md     written again from blank at each stop: only what ends with the next session
   feedback.md    - [open] what happened  →  - [fixed] … or - [declined] …   (read by /sidekik:learn)
-  reviews/01.md  - [bug] text   becomes   - [fixed] text  or  - [owner] text
+  reviews/01.md  - [bug] text   becomes   - [fixed] text  or  - [owner] text;  - [left] text is known and left
   build-notes/01-booking-flow.md   the rules of a risky feature
   prototype/  model.md  stack.md   written by the guide; no script gate reads them
 ```

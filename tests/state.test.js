@@ -220,6 +220,24 @@ Full check: pnpm check
   assert.equal(p.bytes(), before);
 });
 
+test('next counts the known-and-left lines and names the review files that hold them', () => {
+  const p = project({ v: 1, check: 'pnpm check', quick: null, marks: { '01': 'built' }, history: [] }, {
+    'reviews/01.md': '- [fixed] A.\n- [left] The export is slow over 5,000 rows.\n  - [left] indented, so not a line of the list\n',
+    'reviews/02-server.md': '- [left] B.\n- [left] C.\n',
+    'reviews/03.md': '- [owner] Nothing left here.\n',
+    'reviews/notes.txt': '- [left] not a review file\n',
+  });
+  assert.equal(p.run('next').out, `sidekik ${version}. Guide: ${GO}
+Approved, to build: none
+Built, not live: 01 booking-flow
+Not started: 02
+Live: 0
+Known and left: 3 lines marked "- [left]" in sidekik/reviews (01.md, 02-server.md)
+Quick check: not set, so the full check runs at built
+Full check: pnpm check
+`);
+});
+
 test('next with nothing in any list, no checks and no v says so and asks for the restart', () => {
   const p = project({ marks: {}, history: [] }, { 'briefs.md': '# Empty\n' });
   assert.equal(p.run('next').out, `sidekik ${version}. Guide: ${GO}

@@ -83,10 +83,10 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`: `state.js next` means
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/state.js next`, run from the project root.
 
 - Start with `state.js next` and `sidekik/handoff.md`. `next` prints what is approved and
-  waiting to be built, what is built and not live, and the two check commands. A project
-  with no `sidekik/` folder yet: `state.js init` when it is empty; for an existing
-  product, learn how it runs and how it is tested, then
-  `state.js init --existing "<the full check>"` and
+  waiting to be built, what is built and not live, which reviews hold a fault that was
+  left, and the two check commands. A project with no `sidekik/` folder yet:
+  `state.js init` when it is empty; for an existing product, learn how it runs and how
+  it is tested, then `state.js init --existing "<the full check>"` and
   `state.js set-quick "<the tests of what a change touched>"`.
 - Three marks. `mark <NN> approved` records the owner's yes and starts the clock.
   `mark <NN> built` means they can try it, and the script runs the quick command.
@@ -99,10 +99,15 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`: `state.js next` means
   processes this session started, except one the owner needs in order to try something:
   give them its address.
 - A session is one batch of work, because a fresh session that reads the files works
-  better than a long one. Before you stop, replace `sidekik/handoff.md` whole with one
-  screen: where things stand, what comes next, what is still running, and what waits for
-  the owner. It keeps no history. When everything is committed and nothing is running,
-  tell the owner that `/clear` and `/sidekik:go` come next.
+  better than a long one. Before you stop, write `sidekik/handoff.md` again from an empty
+  file, for a reader who knows nothing of this session: what is in flight, what comes
+  next, what is still running, and what waits for the owner. It holds only what ends
+  with the next session, because it is read at every start and a line that stays true is
+  copied forward for good. Name the note, review or commit that holds a detail instead of
+  repeating it. What stays true longer has its own place: how the product runs and what
+  the owner ruled are in the files it is built from, and a fault you know and leave is a
+  `- [left]` line in that feature's review file. When everything is committed and nothing
+  is running, tell the owner that `/clear` and `/sidekik:go` come next.
 - When you see the same thing built a third time, or code that nothing calls, say so to
   the owner in one line and clean it up when they ask.
 - `sidekik/state.json` is written by the scripts only. When the plugin itself is in your

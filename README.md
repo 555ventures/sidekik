@@ -96,7 +96,8 @@ Full check: pnpm check
 
 `scripts/status.js` prints the owner's screen. Consecutive briefs that are live, built or
 not started share a row; the last line is the median time from the first `approved` (or
-old `confirmed`) entry in `history` to the first `built` entry, split at the restart:
+old `confirmed`) entry in `history` to the first `built` entry, split at the restart. A
+brief approved before the restart and built after it counts on neither side:
 
 ```
 🙋 Waiting on you

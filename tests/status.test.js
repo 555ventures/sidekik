@@ -108,6 +108,18 @@ test('the timing line splits at the restart, with none built since when nothing 
   ];
   const files = { 'briefs.md': briefsFile(['01', '02', '03']) };
   assert.match(status({ v: 1, marks, history }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(2 briefs\) · 38 min since \(1 brief\)\n$/);
-  assert.match(status({ v: 1, marks, history: history.slice(0, 5) }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(2 briefs\) · none built since\n$/);
+  assert.match(status({ v: 1, marks, history: history.slice(0, 5) }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(2 briefs\) · none approved and built since\n$/);
   assert.match(status({ v: 1, marks: { '03': 'built' }, history: history.slice(4) }, files).out, /\n⏱️ Yes to built {3}38 min since \(1 brief\)\n$/);
+});
+
+test('a brief approved before the restart and built after it counts on neither side of the timing line', () => {
+  const marks = { '01': 'built', '02': 'built', '03': 'built' };
+  const history = [
+    at('08:00', '01', 'approved'), at('09:00', '02', 'approved'), at('14:02', '01', 'built'),
+    at('15:00', null, 'restarted'), at('16:00', '02', 'built'), at('16:00', '03', 'approved'), at('16:38', '03', 'built'),
+  ];
+  const files = { 'briefs.md': briefsFile(['01', '02', '03']) };
+  assert.match(status({ v: 1, marks, history }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(1 brief\) · 38 min since \(1 brief\)\n$/);
+  assert.match(status({ v: 1, marks, history: history.slice(0, 5) }, files).out, /\n⏱️ Yes to built {3}6 h 2 min before the restart \(1 brief\) · none approved and built since\n$/);
+  assert.equal(status({ v: 1, marks, history: [history[1], history[3], history[4]] }, files).out.includes('⏱️'), false);
 });

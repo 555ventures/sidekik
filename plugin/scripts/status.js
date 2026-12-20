@@ -26,14 +26,16 @@ function timing(briefs, history) {
   const times = briefs.flatMap((b) => {
     const yes = entries.find((h) => h.brief === b.nn && ['approved', 'confirmed'].includes(h.mark));
     const built = yes && entries.find((h) => h.brief === b.nn && h.mark === 'built' && h.at >= yes.at);
-    return built ? [{ minutes: Math.floor((new Date(built.at) - new Date(yes.at)) / 60000), before: restart && built.at < restart }] : [];
+    // A yes given before the restart and built after it waited through the change, so it measures neither side.
+    if (!built || (restart && yes.at < restart && built.at >= restart)) return [];
+    return [{ minutes: Math.floor((new Date(built.at) - new Date(yes.at)) / 60000), before: restart && built.at < restart }];
   });
   if (!times.length) return null;
   const part = (list, when = '') => `${medianSpan(list.map((t) => t.minutes))}${when} (${plural(list.length, 'brief')})`;
   if (!restart) return `⏱️ Yes to built   ${part(times)}`;
   const before = times.filter((t) => t.before);
   const since = times.filter((t) => !t.before);
-  const parts = [...(before.length ? [part(before, ' before the restart')] : []), since.length ? part(since, ' since') : 'none built since'];
+  const parts = [...(before.length ? [part(before, ' before the restart')] : []), since.length ? part(since, ' since') : 'none approved and built since'];
   return `⏱️ Yes to built   ${parts.join(' · ')}`;
 }
 

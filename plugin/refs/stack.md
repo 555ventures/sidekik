@@ -28,8 +28,8 @@ is not a reason here, and they may be private to another client.
    means for the product and its users and what it costs to change later, then the
    options with their gain and loss, monthly cost and how hard each is to leave, your
    recommendation, the strongest argument against it and what fact would change it. On
-   the same page, the questions the prototype cannot show: who may do what, money rules,
-   limits, what happens when something fails, what cannot be undone.
+   the same page, the questions only the owner can answer that the prototype does not
+   show.
 4. **The stop.** Each decision that is hard to reverse gets its own yes; the easy ones
    take one word for all. End your turn, and build nothing on these choices before the
    owner decides.

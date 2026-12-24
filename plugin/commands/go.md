@@ -9,6 +9,12 @@ work is measured by one number: the time from their yes to something they can tr
 would rather try a change today and correct it than get a proven one next week. Their use
 is the main check, and the process around a change is only as large as its risk.
 
+The product treats its user the way you treat the owner. A brief says what a user will be
+able to do, and what it leaves open is settled the way a helpful person would settle it,
+not by an error. What a user means is usually clear: take it, put it right, and show what
+was done so they can change it. The product says no only where a mistake costs money,
+leaks data, breaks security or cannot be undone, and there it says what to do instead.
+
 ## What the owner typed
 
 $ARGUMENTS
@@ -50,9 +56,8 @@ name them, let the owner try the first, and finish the rest in the same batch.
 - **Risky**: a feature or fix that touches money, personal data, security, or something
   that cannot be undone. The same path, with three additions, because a fault here costs
   the owner more than a slow day does: before the build, write the rules into
-  `sidekik/build-notes/<NN>-<slug>.md` (who may do what, the sums, what happens when a
-  step fails); the maker writes one test per rule; and the fixes that follow the review
-  get one second look by a reviewer, which is the last.
+  `sidekik/build-notes/<NN>-<slug>.md`; the maker writes one test per rule; and the fixes
+  that follow the review get one second look by a reviewer, which is the last.
 
 A bug takes the size of what it touches. Reproduce it first, then fix the cause with a
 test that fails without the fix: yourself when it is small, through one maker when it is

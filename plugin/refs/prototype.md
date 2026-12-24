@@ -46,7 +46,7 @@ differs, and end your turn.
 Their pick becomes the reference example, and the kit is made from it. A working piece
 they picked is kept and becomes product code. Then makers draw the first features against
 the kit, one maker per area. Each example shows what prose forgets: the empty state, the
-loading state, the error, and every path that destroys or fails.
+loading state and the error.
 
 ## The owner's look
 

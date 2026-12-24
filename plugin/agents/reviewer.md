@@ -14,7 +14,8 @@ Run the product and use the change the way its users will, at the narrowest and 
 widest width when it has screens. Where it has approved prototype examples or written
 rules, compare the build with them. Look for what would hurt a user or the owner:
 behaviour that contradicts the brief, wrong or lost data, a security hole, a caller this
-change broke, a test deleted while the behaviour it tested remains.
+change broke, a test deleted while the behaviour it tested remains, and a refusal of
+something a user would naturally type or do whose meaning was clear.
 
 Prove every finding: run a test, a command or the product, and quote what came back. A
 thing you cannot make happen is not reported, because the lead acts on every line.

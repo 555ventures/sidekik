@@ -31,6 +31,7 @@ it decides alone. One line each, with the sentence the owner says to undo it. Th
 | 2026-11-29 | Only a risky change (money, personal data, security, the irreversible) gets written rules, a test per rule and a second look. | "treat every feature as risky" |
 | 2026-11-29 | The full check runs once, at going live. A built feature runs the quick command. | "run the full check on every feature" |
 | 2026-12-11 | The handoff holds only what ends with the next session. A fault the lead knows and leaves is a `- [left]` line in that feature's review, named to the owner before going live. | "keep everything in the handoff" |
+| 2026-12-24 | A new design for one screen covers every screen that does the same job. The owner tries the first, and the rest follow in the same batch. | "change only the screen I named" |
 | 2026-11-29 | A project set up before 1.0 trims itself once: the owner approves one list of `CLAUDE.md` rules to remove. | (one time; the tag `before-sidekik-1` takes it back) |
 
 ## Reversed by 1.0 (approved with the plan, 2026-11-29)

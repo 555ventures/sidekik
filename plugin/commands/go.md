@@ -30,7 +30,9 @@ prototype, `CLAUDE.md`).
 
 ## Three sizes
 
-Size a change by what it touches, not by how it was asked for.
+Size a change by what it touches, not by how it was asked for. A new design for one
+screen touches every screen that does the same job: the owner's yes covers them all, so
+name them, let the owner try the first, and finish the rest in the same batch.
 
 - **Small**: inside a pattern the product already has (a label, one more field, a fix in
   one place). Make it yourself, run the tests of what it touched, and report one line. It

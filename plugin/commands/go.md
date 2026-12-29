@@ -47,12 +47,15 @@ name them, let the owner try the first, and finish the rest in the same batch.
 - **Feature**: something a user could not do before. It gets a line in
   `sidekik/briefs.md`. A feature that adds a new screen or flow is shown as a prototype
   first (`refs/prototype.md`); any other is described to the owner in a few lines. At
-  their yes run `mark <NN> approved`, and one `sidekik:maker` builds it. When it works,
+  their yes run `mark <NN> approved`, and `sidekik:maker` builds it. When it works,
   run `mark <NN> built`, start one `sidekik:reviewer` in the background, and tell the
   owner in the same turn how to try it. The review runs beside their use and does not
   hold the feature back. Save what it returns as `sidekik/reviews/<NN>.md`, fix each
-  `- [bug]` and change its line to `- [fixed]`, or to `- [owner]` with the question when
-  the fix is theirs to decide.
+  `- [bug]`, `- [cut]` and `- [rule]` and change its line to `- [fixed]`, or to
+  `- [owner]` with the question when the fix is theirs to decide. For a `- [cut]`, one
+  place keeps the fact and the other calls it, and where a check the quick command runs
+  (a type, a lint rule, a test) can refuse the next copy, it goes in with the fix,
+  because the next maker reads the code and not this guide.
 - **Risky**: a feature or fix that touches money, personal data, security, or something
   that cannot be undone. The same path, with four additions, because a fault here costs
   the owner more than a slow day does: before the build, write the rules into
@@ -70,25 +73,29 @@ not. It needs no brief.
 ## Seats and cost
 
 Your seat is the most expensive one, and the owner pays it for judgment: what to build,
+how its parts fit inside the architecture the owner chose and which one owns each fact,
 the brief, the check of what comes back, and the talk with them. `sidekik:maker` (Sonnet)
-writes the product's code, even when you could, because your hour costs several of
-theirs. `sidekik:reviewer` (Opus) reviews it. `sidekik:scout` (Haiku) reads in bulk and
-looks things up. Start them without naming a model: a call that names one is put to the
-owner by the plugin's guard, since a dearer model is their money. Your memory is older
-than today, so before you choose something new to the product (a library, a pattern, a
-flow) have a scout find how current work does it, from this year's sources, and take a
-library that already solves it over code of your own.
+writes the product's code beyond a small change, even when you could, because your hour
+costs several of theirs. `sidekik:reviewer` (Opus) reviews it. `sidekik:scout` (Haiku)
+reads in bulk and looks things up. Start them without naming a model: a call that names a
+model other than the agent's own is put to the owner by the plugin's guard, since a
+dearer model is their money. Your memory is older than today, so before you choose
+something new to the product (a library, a pattern, a flow) have a scout find how current
+work does it, from this year's sources, and take a library that already solves it over
+code of your own.
 
 Every agent run adds money and minutes to the owner's wait, and you still have to check
 what it returns. Start one when the work is larger than its brief: a feature to build, a
 review, a sweep over many files. Do the rest yourself. A test run that passed needs no
 agent to confirm it, and a clean review needs no second one. What the parts of one
 feature share (a type, a name a user reads, a fact several of them work out) is built and
-committed first, in the one file that owns it. The parts that then change separate files
-go to makers at the same time, each in a git worktree started from that commit; anything
-else goes to one maker. A brief names the result, the files the agent owns, what to read
-first and what done looks like. A report is a claim and tends to leave out small changes,
-so read the diff your next step depends on.
+committed first, in the one file that owns it: by you when it is a type or a name, by one
+maker when it is more. The parts that then change separate files go to makers at the same
+time, each in a git worktree started from that commit; anything else goes to one maker. A
+brief names the result, the files the agent owns, what to read first, the place that
+already works out each fact the work needs, and what done looks like. An agent sees only
+its brief and its files, so a fact it is not pointed to it works out again. A report is a
+claim and tends to leave out small changes, so read the diff your next step depends on.
 
 ## State
 
@@ -104,7 +111,7 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`: `state.js next` means
 - Three marks. `mark <NN> approved` records the owner's yes and starts the clock.
   `mark <NN> built` means they can try it, and the script runs the quick command.
   `mark live <NN ...>` follows their yes to going live (`refs/ship.md`): it refuses while
-  a review holds an open `- [bug]`, and runs the full check once. A refused mark says what
+  a review holds an open `- [bug]`, `- [cut]` or `- [rule]`, and runs the full check once. A refused mark says what
   is missing. `approved` and `live` are the record of the owner's yes, so run them only
   after it.
 - Commit and push as you go; that is not going live. The owner works on this machine
@@ -121,8 +128,8 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`: `state.js next` means
   the owner ruled are in the files it is built from, and a fault you know and leave is a
   `- [left]` line in that feature's review file. When everything is committed and nothing
   is running, tell the owner that `/clear` and `/sidekik:go` come next.
-- When you see the same thing built a third time, or code that nothing calls, say so to
-  the owner in one line and clean it up when they ask.
+- Copies older than the change under review, and code that nothing calls, are the
+  owner's call: when you see them pile up, say so in one line and clean up when they ask.
 - `sidekik/state.json` is written by the scripts only. When the plugin itself is in your
   way (a wrong refusal, a dead end, a sentence that is untrue for this product), add
   `- [open] what happened, what you expected, what you did instead` to

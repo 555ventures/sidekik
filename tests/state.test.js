@@ -148,10 +148,13 @@ test('mark live refuses what is not built, already live, unknown or empty', () =
   p.refused(['mark', 'live'], NO_ONE_BUILT);
 });
 
-test('mark live refuses on a bug in the review, but not on a missing review or an owner question', () => {
+test('mark live refuses on an open review line, but not on a missing review, an owner question or a line that was left', () => {
   const state = { v: 1, check: 'true', quick: null, marks: { '01': 'built' }, history: [] };
-  project(state, { 'reviews/01.md': '- [fixed] Rounding.\n- [bug] Total is off.\n' })
-    .refused(['mark', 'live'], 'The review of brief 01 still has bugs that are not fixed.');
+  for (const kind of ['bug', 'cut', 'rule']) {
+    project(state, { 'reviews/01.md': `- [fixed] Rounding.\n- [${kind}] Total is off.\n` })
+      .refused(['mark', 'live'], 'The review of brief 01 still has lines that are not fixed.');
+  }
+  assert.equal(project(state, { 'reviews/01.md': '- [left] Two month rules.\n' }).run('mark', 'live').code, 0);
   assert.equal(project(state, { 'reviews/01.md': '- [owner] Copy tone.\n' }).run('mark', 'live').code, 0);
   assert.equal(project(state).run('mark', 'live').code, 0);
 });

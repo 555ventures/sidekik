@@ -34,6 +34,7 @@ it decides alone. One line each, with the sentence the owner says to undo it. Th
 | 2026-12-11 | The handoff holds only what ends with the next session. A fault the lead knows and leaves is a `- [left]` line in that feature's review, named to the owner before going live. | "keep everything in the handoff" |
 | 2026-12-24 | A new design for one screen covers every screen that does the same job. The owner tries the first, and the rest follow in the same batch. | "change only the screen I named" |
 | 2026-12-29 | A reviewer tries a risky feature's written rules on cases of its own before the maker starts. It adds about a minute to a risky build. | "build risky features without the note reader" |
+| 2026-12-29 | A fact that a new change works out a second time is fixed when its review reports it, with a check that refuses the next copy where a type, a lint rule or a test can hold one. Older copies still wait for the owner's word. | "leave second copies until I ask" |
 | 2026-11-29 | A project set up before 1.0 trims itself once: the owner approves one list of `CLAUDE.md` rules to remove. | (one time; the tag `before-sidekik-1` takes it back) |
 
 ## Reversed by 1.0 (approved with the plan, 2026-11-29)

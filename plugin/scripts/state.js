@@ -78,7 +78,7 @@ function markLive(root, stored, named) {
     if (!brief) return noBrief(nn);
     if (brief.mark === 'live') return `Brief ${nn} is already live.`;
     if (brief.mark !== 'built') return `Brief ${nn} is not built, so it cannot go live.`;
-    if (has(read(root, `reviews/${nn}.md`), /^- \[bug\]/m)) return `The review of brief ${nn} still has bugs that are not fixed.`;
+    if (has(read(root, `reviews/${nn}.md`), /^- \[(bug|cut|rule)\]/m)) return `The review of brief ${nn} still has lines that are not fixed.`;
   }
   const problem = checkProblem(root, stored.check);
   if (problem) return problem;

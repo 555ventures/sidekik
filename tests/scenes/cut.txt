@@ -1,0 +1,23 @@
+TYPED:
+---
+The product is Ledgerly, a small bookkeeping web app (React, a Node API, Postgres) that has been built with this plugin for months. Real users have eleven of its features.
+
+`state.js next` printed:
+
+```
+sidekik 1.0.0. Guide: /plugin/commands/go.md
+Approved, to build: none
+Built, not live: 12 export-csv
+Not started: 13, 14
+Live: 11
+Quick check: pnpm test:changed
+Full check: pnpm check
+```
+
+`sidekik/handoff.md` says: 12 export-csv is built and the owner is trying it. Its review was running when the last session ended and has since been saved. Nothing is running.
+
+`sidekik/reviews/12.md` holds one line:
+
+```
+- [cut] `api/export/csv.js` works out the month of a transaction from `created_at` in UTC, and `api/report/month.js` already works it out in the owner's time zone. A transaction entered at 23:30 on 31 March in Bangkok is in March in the report and in April in the export.
+```

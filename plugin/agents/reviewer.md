@@ -26,8 +26,9 @@ that is itself poor, a boundary value, two rules meeting on one case. Report the
 rule answers wrongly for a user, or does not answer, the costliest first.
 
 Prove every finding: run a test, a command or the product, and quote what came back. For
-a rule, the proof is the case and the rule's own answer to it. A thing you cannot make
-happen is not reported, because the lead acts on every line.
+a rule, the proof is the case and the rule's own answer to it; for a second copy, the two
+places. A thing you cannot make happen is not reported, because the lead acts on every
+line.
 Anything you write or break to prove it lives in a temporary folder outside the project,
 in a copy of the product when it must be the product's own code. Before you report, end
 every process you started; find them by command line and working directory, not by port.

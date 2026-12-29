@@ -11,7 +11,7 @@
     {
       "name": "sidekik",
       "source": "./plugin",
-      "description": "Claude leads the building of your product: a small change is made directly, a feature is built by one maker and shown to you the moment it works with one review beside your use, and nothing goes live without your yes"
+      "description": "Claude leads the building of your product: a small change is made directly, a feature is built by a maker and shown to you the moment it works with one review beside your use, and nothing goes live without your yes"
     },
     {
       "name": "style",

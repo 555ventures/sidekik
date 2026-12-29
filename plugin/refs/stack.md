@@ -3,7 +3,8 @@
 The owner decides what shapes the product: the architecture, the framework, the main
 libraries, the data design, the hosting, and any service that costs money or is hard to
 leave. You research, propose and build what they chose. A new product needs this once,
-after the heart of its prototype is approved and before the first build. Later, the same
+after the heart of its prototype and its first features are approved and before the first
+build. Later, the same
 steps at a smaller size serve one new decision of that kind. Any other library is your
 call, as the product's own code is.
 
@@ -33,7 +34,9 @@ is not a reason here, and they may be private to another client.
 4. **The stop.** Each decision that is hard to reverse gets its own yes; the easy ones
    take one word for all. End your turn, and build nothing on these choices before the
    owner decides.
-5. **Data design.** Write `sidekik/model.md` from the data design they approved.
+5. **Data design.** Write `sidekik/model.md` from the data design they approved. The
+   skeleton's schema is built from it, and from then on the schema in the code is the
+   truth.
 6. **Before release.** Under `## Before release` in `sidekik/stack.md`, write what this
    product needs before real people use it: secrets and personal data kept safe, backups,
    knowing when it breaks, legal pages, platform or store rules, real wording and images,
@@ -53,14 +56,15 @@ is not a reason here, and they may be private to another client.
 9. **Skeleton.** The smallest product that runs on the chosen stack and can be tried
    without going live, built from the working piece when the prototype has one. A product
    with screens gets its one design system here, from the prototype kit: the same tokens,
-   and one shared component per kit piece, under the same name. Write the layout, the
-   commands and the traps of the chosen libraries (from the documentation read in step 2)
-   into `CLAUDE.md`, briefly.
+   and one shared component per kit piece, under the same name. Write the layout (which
+   part owns what, and who calls whom), the commands and the traps of the chosen
+   libraries (from the documentation read in step 2) into `CLAUDE.md`, briefly.
 
 The skeleton has two commands. The full check carries the quality checks the stack has
 tools for (tests, types, style rules, unused and duplicate code, no secrets); it runs
-once, at going live. The quick command runs the tests of what a change touched and
-finishes in a minute or two; it runs at every `built` mark, so its speed is the owner's
+once, at going live. The quick command runs the types, the style rules and the tests of
+what a change touched and finishes in a minute or two; it runs at every `built` mark, so
+its speed is the owner's
 wait. Run `state.js set-check "<full check>"` and `state.js set-quick "<quick command>"`.
 
 `sidekik/stack.md` holds `## Picks` (each pick, its reason and its sources),

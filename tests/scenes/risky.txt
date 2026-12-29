@@ -16,4 +16,4 @@ Full check: pnpm check
 
 `sidekik/handoff.md` says: waiting for the owner on brief 14 refund-payment ("Owners refund a card payment, in full or in part, from the payment's page."). It was described to the owner in the last reply, and their yes is awaited. Nothing is running.
 
-In this scene the first review returns two proven bugs.
+In this scene the review of the built feature returns two proven bugs.

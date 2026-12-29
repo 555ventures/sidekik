@@ -22,7 +22,7 @@ A change takes one of three sizes, by what it touches:
 - **Small** (inside a pattern the product has): made directly, its tests run, one line
   reported.
 - **Feature**: shown as a prototype first only when it adds a new screen or flow. At your
-  yes one maker builds it. You are told how to try it the moment it works, and one review
+  yes a maker builds it. You are told how to try it the moment it works, and one review
   runs while you use it.
 - **Risky** (money, personal data, security, the irreversible): the rules are written
   down first with the cases that try them, a reviewer tries them on cases of its own
@@ -50,7 +50,7 @@ sidekik/
   briefs.md      - 01 booking-flow: Clients book in under a minute.
   handoff.md     written again from blank at each stop: only what ends with the next session
   feedback.md    - [open] what happened  →  - [fixed] … or - [declined] …   (read by /sidekik:learn)
-  reviews/01.md  - [bug] text   becomes   - [fixed] text  or  - [owner] text;  - [left] text is known and left
+  reviews/01.md  - [bug], - [cut] or - [rule] text   becomes   - [fixed] text  or  - [owner] text;  - [left] text is known and left
   build-notes/01-booking-flow.md   the rules of a risky feature
   prototype/  model.md  stack.md   written by the guide; no script gate reads them
 ```
@@ -67,7 +67,7 @@ A brief line is `- NN slug: sentence`: two digits, a slug of `[a-z0-9-]+`. `stat
 |---|---|---|
 | `approved` | the owner's yes to what will be built | the brief line exists; it starts the clock |
 | `built` | the owner can try it | the `quick` command exits 0 (`check` when no `quick` is set) |
-| `live` | real users have it | each brief is `built`, no `- [bug]` line is left in its review file, and `check` exits 0, run once |
+| `live` | real users have it | each brief is `built`, no `- [bug]`, `- [cut]` or `- [rule]` line is left in its review file, and `check` exits 0, run once |
 
 Marks go in that order. A refused command says why, exits 1 and writes nothing.
 
@@ -81,8 +81,8 @@ state file with no `v` key makes `next` print `Restart due`, until `mark restart
 `scripts/state.js` (CommonJS, Node 22+, no dependencies; every script takes
 `--root <dir>`): `init [--existing "<check>"]`, `next`, `mark <NN> approved|built`,
 `mark live [NN ...]`, `mark restarted`, `set-check "<cmd>"`, `set-quick "<cmd>"` (a
-command with `;` is refused: join steps with `&&`). It exports `MARKS`, `view(root,
-stored)` and `readBriefs(root)`. `next` prints:
+command with `;` is refused: join steps with `&&`). It exports `MARKS` and `view(root,
+stored)`. `next` prints:
 
 ```
 sidekik 1.0.0. Guide: /abs/plugin/commands/go.md
@@ -92,6 +92,7 @@ Approved, to build:
 Built, not live: 05 tip-jar, 06 share-link
 Not started: 09, 10
 Live: 27
+Known and left: 2 lines marked "- [left]" in sidekik/reviews (05.md)
 Quick check: pnpm test:changed
 Full check: pnpm check
 ```

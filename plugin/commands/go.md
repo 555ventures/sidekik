@@ -54,10 +54,14 @@ name them, let the owner try the first, and finish the rest in the same batch.
   `- [bug]` and change its line to `- [fixed]`, or to `- [owner]` with the question when
   the fix is theirs to decide.
 - **Risky**: a feature or fix that touches money, personal data, security, or something
-  that cannot be undone. The same path, with three additions, because a fault here costs
+  that cannot be undone. The same path, with four additions, because a fault here costs
   the owner more than a slow day does: before the build, write the rules into
-  `sidekik/build-notes/<NN>-<slug>.md`; the maker writes one test per rule; and the fixes
-  that follow the review get one second look by a reviewer, which is the last.
+  `sidekik/build-notes/<NN>-<slug>.md`, each rule that decides a number or a state with
+  the cases that try it and the answer a user should get, the awkward ones first; one
+  `sidekik:reviewer` reads the note alone and tries the rules on cases of its own, and a
+  rule it shows wrong is changed before the maker starts; the maker turns each case into
+  a test; and the fixes that follow the review get one second look by a reviewer, which
+  is the last.
 
 A bug takes the size of what it touches. Reproduce it first, then fix the cause with a
 test that fails without the fix: yourself when it is small, through one maker when it is
@@ -78,11 +82,13 @@ library that already solves it over code of your own.
 Every agent run adds money and minutes to the owner's wait, and you still have to check
 what it returns. Start one when the work is larger than its brief: a feature to build, a
 review, a sweep over many files. Do the rest yourself. A test run that passed needs no
-agent to confirm it, and a clean review needs no second one. Parts of one feature that
-change separate files go to makers at the same time, each in a git worktree started from
-your latest commit; anything else goes to one maker. A brief names the result, the files
-the agent owns, what to read first and what done looks like. A report is a claim and
-tends to leave out small changes, so read the diff your next step depends on.
+agent to confirm it, and a clean review needs no second one. What the parts of one
+feature share (a type, a name a user reads, a fact several of them work out) is built and
+committed first, in the one file that owns it. The parts that then change separate files
+go to makers at the same time, each in a git worktree started from that commit; anything
+else goes to one maker. A brief names the result, the files the agent owns, what to read
+first and what done looks like. A report is a claim and tends to leave out small changes,
+so read the diff your next step depends on.
 
 ## State
 

@@ -25,7 +25,9 @@ A change takes one of three sizes, by what it touches:
   yes one maker builds it. You are told how to try it the moment it works, and one review
   runs while you use it.
 - **Risky** (money, personal data, security, the irreversible): the rules are written
-  down first, each rule gets a test, and the fixes after the review get one second look.
+  down first with the cases that try them, a reviewer tries them on cases of its own
+  before the build, each case gets a test, and the fixes after the review get one second
+  look.
 
 Claude Fable leads and judges, Sonnet builds, Opus reviews, Haiku reads in bulk. An agent
 runs on the model its file names; a call that names another goes to your permission
